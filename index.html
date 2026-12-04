@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>แอปทดสอบ · ร้านอาหารพี่โอม</title>
+<meta property="og:title" content="แอปทดสอบ · ร้านอาหารพี่โอม">
+<meta property="og:description" content="ลองสั่งอาหารที่โต๊ะด้วย QR และดูหลังร้าน ครัว คิดเงิน สรุปยอด (ข้อมูลตัวอย่าง)">
+<meta name="theme-color" content="#1549E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --blue:#1549E6; --blue-d:#0B2FA8; --blue-dd:#071E6E; --blue-l:#EAF0FF; --blue-m:#C9D8FF;
+  --red:#E5252A; --red-l:#FFECEC; --white:#fff; --ink:#0C1A3D; --mute:#5B6785; --line:#DCE4F7; --bg:#F4F7FF;
+  --r:16px; --sh:0 6px 22px rgba(11,47,168,.10); --sh2:0 14px 40px rgba(7,30,110,.22);
+  --fd:'Prompt',sans-serif; --fb:'IBM Plex Sans Thai','Prompt',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--fb);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+h1,h2,h3,.fd{font-family:var(--fd)}
+.num{font-family:var(--fd);font-variant-numeric:tabular-nums}
+
+/* ---------- top bar (staff) ---------- */
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,var(--blue-d),var(--blue) 60%,#2E63FF);color:#fff;box-shadow:0 4px 18px rgba(7,30,110,.25)}
+.top-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:none}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font-family:var(--fd);font-size:19px;font-weight:700;letter-spacing:.2px;display:block;line-height:1.1}
+.brand small{font-size:11px;opacity:.8;letter-spacing:1.6px}
+.tabs{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 14px;border-radius:999px;font-family:var(--fd);font-weight:500;font-size:14px;color:#fff;opacity:.85;white-space:nowrap;position:relative}
+.tab:hover{background:rgba(255,255,255,.14);opacity:1}
+.tab.on{background:#fff;color:var(--blue-d);opacity:1;font-weight:600}
+.tab .dot{display:inline-grid;vertical-align:1px;margin-left:6px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;place-items:center;padding:0 5px}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 18px 60px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:26px;font-weight:700;line-height:1.2}
+.ph p{color:var(--mute);margin-top:2px}
+.ver{font-size:12px;color:var(--mute);text-align:center;padding:18px}
+
+/* ---------- common ---------- */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-family:var(--fd);font-weight:600;font-size:15px;transition:transform .08s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(21,73,230,.35)}
+.btn-p:hover{background:var(--blue-d)}
+.btn-r{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(229,37,42,.32)}
+.btn-o{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-o:hover{background:var(--blue-l)}
+.btn-g{background:var(--blue-l);color:var(--blue-d)}
+.btn-s{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.btn-w{width:100%}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;font-family:var(--fd);white-space:nowrap}
+.p-new{background:var(--red-l);color:var(--red)}
+.p-cook{background:var(--blue);color:#fff}
+.p-done{background:var(--blue-l);color:var(--blue-d)}
+.p-free{background:#EEF1F7;color:var(--mute)}
+.late{color:var(--red)!important}
+.muted{color:var(--mute)}
+.sm{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.empty{padding:34px 16px;text-align:center;color:var(--mute)}
+.empty svg{width:46px;height:46px;opacity:.45;margin-bottom:6px}
+
+/* ---------- popup (centered) ---------- */
+.ov{position:fixed;inset:0;z-index:80;background:rgba(7,30,110,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:fade .15s}
+.pop{background:#fff;border-radius:22px;width:100%;max-width:420px;max-height:92vh;overflow:auto;box-shadow:var(--sh2);animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
+.pop.wide{max-width:560px}
+.pop-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+.pop-h h3{font-size:19px}
+.x{width:36px;height:36px;border-radius:50%;background:var(--blue-l);color:var(--blue-d);display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.pop-b{padding:8px 18px 18px}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-family:var(--fd);font-size:14px;box-shadow:var(--sh2);animation:pop .2s}
+
+/* ---------- home ---------- */
+.hero{background:linear-gradient(135deg,var(--blue-dd),var(--blue) 55%,#3A6CFF);border-radius:26px;color:#fff;padding:34px 30px;display:flex;gap:26px;align-items:center;position:relative;overflow:hidden;box-shadow:var(--sh2)}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:44px solid rgba(255,255,255,.08)}
+.hero:before{content:"";position:absolute;right:120px;bottom:-40px;width:90px;height:90px;border-radius:50%;background:var(--red);opacity:.9}
+.hero svg.lg{width:112px;height:112px;flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
+.hero h1{font-size:36px;font-weight:800;line-height:1.1}
+.hero p{opacity:.9;margin-top:6px;max-width:520px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.tile{padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .15s,box-shadow .15s;position:relative}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.tile .ic{width:44px;height:44px;border-radius:13px;background:var(--blue);display:grid;place-items:center;margin-bottom:4px}
+.tile .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile.cu .ic{background:var(--red)}
+.tile b{font-family:var(--fd);font-size:17px}
+.tile span{color:var(--mute);font-size:13.5px}
+.tile em{position:absolute;top:16px;right:16px;font-style:normal;font-size:11px;font-family:var(--fd);font-weight:600;color:var(--blue);background:var(--blue-l);padding:2px 9px;border-radius:99px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;min-height:92px}
+.flow b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-family:var(--fd);font-size:13px;margin-bottom:6px}
+.flow div:last-child b{background:var(--red)}
+
+/* ---------- QR tables ---------- */
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.zone-h{font-family:var(--fd);font-weight:600;font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.zone-h:first-child{margin-top:0}
+.zone-h i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tent{overflow:hidden;text-align:center;display:flex;flex-direction:column}
+.tent-h{background:var(--blue);color:#fff;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--fd);font-weight:600}
+.tent-h svg{width:24px;height:24px}
+.tent .q{padding:14px 18px 6px}
+.tent .q svg,.tent .q img{width:100%;height:auto;display:block}
+.tent .tn{font-family:var(--fd);font-weight:800;font-size:30px;color:var(--blue-d);line-height:1}
+.tent .ts{font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.tent .btn{margin:0 12px 12px}
+.tent .bar{height:6px;background:linear-gradient(90deg,var(--blue) 60%,#fff 60% 90%,var(--red) 90%)}
+
+/* ---------- customer ---------- */
+.cu-bg{min-height:100vh;background:linear-gradient(160deg,#DCE6FF,#F4F7FF 40%,#fff)}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(7,30,110,.14);padding-bottom:96px}
+.cu-h{background:linear-gradient(135deg,var(--blue-d),var(--blue) 70%,#3468FF);color:#fff;padding:14px 16px 46px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.cu-h:after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;border:22px solid rgba(255,255,255,.09)}
+.cu-h .brand svg{width:44px;height:44px}
+.tchip{margin-left:auto;background:#fff;color:var(--blue-d);border-radius:14px;padding:6px 12px;text-align:center;position:relative;z-index:1;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.tchip small{display:block;font-size:10.5px;color:var(--mute);line-height:1.1}
+.tchip b{font-family:var(--fd);font-size:20px;font-weight:800;line-height:1.1}
+.cu-hi{margin-top:12px;font-family:var(--fd);font-size:17px;font-weight:600;position:relative;z-index:1}
+.cu-hi span{display:block;font-family:var(--fb);font-weight:400;font-size:13px;opacity:.88}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;padding:5px;margin:-28px 14px 0;position:relative;z-index:2;box-shadow:var(--sh)}
+.seg button{min-height:42px;border-radius:12px;font-family:var(--fd);font-weight:600;font-size:14.5px;color:var(--mute)}
+.seg button.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,73,230,.35)}
+.cats{position:sticky;top:0;z-index:20;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 14px 10px}
+.cat{min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-family:var(--fd);font-weight:600;font-size:12.5px;line-height:1.2;color:var(--mute);padding:4px 2px}
+.cat.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,73,230,.3)}
+.cat-t{display:flex;align-items:baseline;justify-content:space-between;padding:4px 16px 8px}
+.cat-t b{font-family:var(--fd);font-size:18px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;padding:0 14px}
+.mc{display:flex;flex-direction:column;overflow:hidden;text-align:left;position:relative;transition:transform .12s}
+.mc:active{transform:scale(.97)}
+.mc .im{aspect-ratio:4/3;position:relative;overflow:hidden;background:linear-gradient(100deg,#E6ECFA 30%,#F3F6FD 50%,#E6ECFA 70%);background-size:300% 100%;animation:shim 1.2s linear infinite}
+.mc .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.mc .bd{padding:9px 10px 10px;display:flex;flex-direction:column;flex:1;gap:2px}
+.mc b{font-family:var(--fd);font-weight:600;font-size:14.5px;line-height:1.25}
+.mc span{font-size:12px;color:var(--mute);line-height:1.35}
+.mc .pr{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between}
+.mc .pr i{font-style:normal;font-family:var(--fd);font-weight:700;font-size:17px;color:var(--blue-d)}
+.mc .add{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:21px;line-height:1;font-weight:500}
+.mc .bq{position:absolute;top:8px;right:8px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-family:var(--fd);font-weight:700;font-size:13px;display:grid;place-items:center;padding:0 6px;border:2px solid #fff}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,247,255,0),var(--bg) 30%);z-index:25}
+.cbar .btn{min-height:56px;border-radius:16px;justify-content:space-between;padding:0 16px;font-size:16px}
+.cbar .cn{background:#fff;color:var(--blue-d);border-radius:9px;min-width:28px;height:28px;display:grid;place-items:center;font-size:14px;padding:0 7px}
+.d-im{aspect-ratio:16/10;background:var(--blue-l);border-radius:22px 22px 0 0;position:relative;overflow:hidden}
+.d-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-im .x{position:absolute;top:12px;right:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.opt{min-height:40px;border-radius:10px;border:1.5px solid var(--line);font-size:13.5px;font-weight:500;background:#fff}
+.opt.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d);font-weight:600}
+.inp{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;background:#fff;outline:none}
+.inp:focus{border-color:var(--blue)}
+.qty{display:flex;align-items:center;gap:4px;background:var(--blue-l);border-radius:12px;padding:4px}
+.qty button{width:36px;height:36px;border-radius:9px;background:#fff;color:var(--blue-d);font-size:20px;font-weight:600;line-height:1}
+.qty b{min-width:30px;text-align:center;font-family:var(--fd);font-size:17px}
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.li:last-child{border-bottom:0}
+.li .th{width:52px;height:52px;border-radius:12px;background:var(--blue-l) center/cover;flex:none}
+.li b{font-family:var(--fd);font-weight:600;font-size:14.5px;display:block;line-height:1.25}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 14px;font-family:var(--fd)}
+.tot b{font-size:26px;color:var(--blue-d)}
+.sum{margin:14px;padding:16px;background:linear-gradient(135deg,var(--blue),#3468FF);color:#fff;border-radius:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;box-shadow:0 8px 22px rgba(21,73,230,.3)}
+.sum small{display:block;font-size:12px;opacity:.85}
+.sum b{font-family:var(--fd);font-size:21px}
+.rnd{margin:0 14px 12px;padding:14px}
+.rnd-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.rnd-h b{font-family:var(--fd)}
+
+/* ---------- kitchen ---------- */
+.kb{display:grid;grid-template-columns:1.05fr 1.2fr .9fr;gap:16px;align-items:start}
+.col{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.col-h{padding:13px 16px;font-family:var(--fd);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+.col.c1 .col-h{background:var(--red);color:#fff}
+.col.c2 .col-h{background:var(--blue);color:#fff}
+.col.c3 .col-h{background:var(--blue-l);color:var(--blue-d)}
+.col-h .cnt{background:#fff;color:var(--ink);border-radius:99px;min-width:28px;height:28px;display:grid;place-items:center;padding:0 9px;font-size:14px}
+.col-b{padding:12px;display:flex;flex-direction:column;gap:10px;min-height:160px}
+.oc{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.oc.new{border-color:var(--red);animation:ring 1.4s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(229,37,42,.35)}50%{box-shadow:0 0 0 7px rgba(229,37,42,0)}}
+.tb{font-family:var(--fd);font-weight:800;font-size:19px;background:var(--blue-dd);color:#fff;border-radius:10px;min-width:54px;height:40px;display:grid;place-items:center;padding:0 8px;flex:none}
+.tm{font-family:var(--fd);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:var(--blue-d)}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.it b{font-family:var(--fd);font-weight:600;line-height:1.25}
+.it .q{font-family:var(--fd);font-weight:700;color:var(--blue);min-width:30px}
+.note{font-size:12.5px;color:var(--red);font-weight:500}
+.staff{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:38px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:500}
+.chip.on{background:var(--blue-dd);border-color:var(--blue-dd);color:#fff}
+.alarm{background:var(--red);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:600;animation:blink 1s infinite}
+@keyframes blink{50%{background:#B8151A}}
+.alarm svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;flex:none}
+
+/* ---------- floor ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{padding:16px 18px}
+.kpi small{color:var(--mute);font-size:13px;display:block}
+.kpi b{font-family:var(--fd);font-size:34px;font-weight:700;line-height:1.15;color:var(--blue-d)}
+.kpi.bad b{color:var(--red)}
+.fgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:12px}
+.ft{padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:176px;border-radius:16px;border:1.5px solid var(--line);background:#fff;transition:transform .12s}
+.ft:hover{transform:translateY(-2px)}
+.ft .hd{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ft .nm{font-family:var(--fd);font-weight:800;font-size:22px;line-height:1}
+.ft.free{background:#FAFBFE;color:#9AA5C0}
+.ft.ok{background:var(--blue-l);border-color:var(--blue-m)}
+.ft.wait{border-color:var(--blue);box-shadow:0 6px 16px rgba(21,73,230,.16)}
+.ft.over{border-color:var(--red);background:var(--red-l)}
+.ft ul{list-style:none;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.ft li{display:flex;justify-content:space-between;gap:6px}
+.ft li span:last-child{font-family:var(--fd);font-weight:600;white-space:nowrap}
+.ft .ft-f{margin-top:auto;font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between}
+.lg-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.lg-row i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+
+/* ---------- cashier ---------- */
+.cs{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.bl{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;width:100%;text-align:left}
+.bl.on{border-color:var(--blue);background:var(--blue-l)}
+.bill{display:grid;grid-template-columns:1fr 300px;gap:0}
+.bill-l{padding:20px}
+.bill-r{padding:20px;background:var(--blue-l);border-radius:0 var(--r) var(--r) 0;text-align:center}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-family:var(--fd);font-weight:600;text-align:left;color:var(--mute);font-size:12.5px;padding:8px 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid #EEF2FB;vertical-align:top}
+.tbl .r{text-align:right}
+.pp{background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.pp-h{background:#0F3E6B;color:#fff;margin:-14px -14px 10px;padding:9px;font-family:var(--fd);font-weight:600;letter-spacing:.3px}
+.pp svg{width:100%;height:auto;display:block}
+.pp .rb{position:absolute;top:44px;right:-34px;transform:rotate(38deg);background:var(--red);color:#fff;font-family:var(--fd);font-size:11px;font-weight:700;padding:2px 40px}
+
+/* ---------- CI ---------- */
+.ci{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lg-card{padding:0;overflow:hidden;text-align:center}
+.lg-st{height:210px;display:grid;place-items:center}
+.lg-st svg{height:140px;width:auto}
+.lg-card .cap{padding:12px 14px 16px}
+.lg-card .cap b{font-family:var(--fd);display:block}
+.lg-mini{display:flex;border-top:1px solid var(--line)}
+.lg-mini div{flex:1;height:64px;display:grid;place-items:center}
+.lg-mini svg{height:40px;width:auto}
+.ratio{display:flex;height:120px;border-radius:18px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
+.ratio div{display:flex;flex-direction:column;justify-content:flex-end;padding:14px;font-family:var(--fd)}
+.ratio b{font-size:26px;line-height:1}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.sw div{border-radius:14px;height:86px;padding:10px;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);font-family:var(--fd)}
+.sec{font-family:var(--fd);font-weight:600;font-size:19px;margin:28px 0 12px}
+
+/* ---------- cover ---------- */
+.cover{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(120% 80% at 80% 0%,#3A6CFF 0%,var(--blue) 35%,var(--blue-d) 70%,var(--blue-dd) 100%);color:#fff;position:relative;overflow:hidden}
+.cover:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:60px solid rgba(255,255,255,.06);right:-160px;top:-140px}
+.cover:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--red);left:-40px;bottom:60px;opacity:.9}
+.cv-in{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
+.cv-in svg{width:120px;height:120px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
+.cv-badge{display:inline-block;background:var(--red);color:#fff;font-family:var(--fd);font-weight:700;font-size:13px;letter-spacing:.5px;padding:5px 14px;border-radius:99px;margin-bottom:16px}
+.cv-in h1{font-size:38px;font-weight:800;line-height:1.15;margin-top:14px}
+.cv-in p{opacity:.9;margin-top:6px}
+.cv-note{margin:18px 0 20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.cv-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cv-b{background:#fff;color:var(--ink);border-radius:18px;padding:16px 12px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 26px rgba(0,0,0,.2);transition:transform .1s}
+.cv-b:active{transform:scale(.97)}
+.cv-b b{font-family:var(--fd);font-size:18px;color:var(--blue-d)}
+.cv-b span{font-size:12.5px;color:var(--mute);line-height:1.35}
+.cv-b.cu b{color:var(--red)}
+.cv-v{margin-top:18px;font-size:12px;opacity:.7}
+.tab.cu:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
+.grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:24px 0 10px}
+.grp-t{font-family:var(--fd);font-weight:700;font-size:18px;padding-left:12px;border-left:4px solid var(--blue)}
+.grp-t.cu{border-color:var(--red)}
+.tiles.t3{grid-template-columns:repeat(3,1fr)}
+.tiles .tile{min-height:140px}
+
+/* ---------- dashboard ---------- */
+.kpi .d{font-size:13px;font-weight:600;margin-top:2px}
+.kpi .d.up{color:var(--blue)} .kpi .d.dn{color:var(--red)}
+.cc{padding:18px 18px 12px;margin-top:4px}
+.cc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.cc-h h3{font-size:18px}
+.sg{display:inline-flex;background:var(--blue-l);border-radius:11px;padding:3px;gap:2px}
+.sg button{min-height:34px;padding:0 14px;border-radius:9px;font-family:var(--fd);font-weight:600;font-size:13.5px;color:var(--blue-d)}
+.sg button.on{background:#fff;box-shadow:0 2px 6px rgba(11,47,168,.15)}
+.chw{position:relative}
+.chw svg{width:100%;height:auto;display:block}
+.chw .hit{fill:transparent;cursor:pointer}
+.chw .hit:hover{fill:rgba(21,73,230,.06)}
+.ctip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:7px 11px;font-size:12.5px;pointer-events:none;white-space:nowrap;box-shadow:var(--sh2);display:none;z-index:2}
+.ctip b{font-family:var(--fd);font-size:15px;display:block}
+.d3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.lc{padding:16px 16px 10px;display:flex;flex-direction:column}
+.lc h3{font-size:17px}
+.lc .sub{font-size:12.5px;color:var(--mute);margin:2px 0 8px}
+.rk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.rk .th{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:var(--blue-l)}
+.rk .n{font-family:var(--fd);font-weight:700;color:var(--blue);width:18px;text-align:center;flex:none}
+.rk b{font-family:var(--fd);font-weight:600;display:block;line-height:1.25}
+.rk .v{text-align:right;font-family:var(--fd);font-weight:700;white-space:nowrap}
+.rk .v small{display:block;font-family:var(--fb);font-weight:400;font-size:12px;color:var(--mute)}
+.bar2{height:5px;border-radius:3px;background:var(--blue-l);margin-top:5px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;font-family:var(--fd);padding:1px 8px;border-radius:99px;background:var(--blue-l);color:var(--blue-d)}
+.tag.r{background:var(--red-l);color:var(--red)}
+
+@media(max-width:1000px){
+  .d3{grid-template-columns:1fr}
+  .tiles,.tiles.t3{grid-template-columns:repeat(2,1fr)} .flow{grid-template-columns:repeat(3,1fr)}
+  .qgrid{grid-template-columns:repeat(3,1fr)} .kb{grid-template-columns:1fr} .fgrid{grid-template-columns:repeat(3,1fr)}
+  .cs{grid-template-columns:1fr} .bill{grid-template-columns:1fr} .bill-r{border-radius:0 0 var(--r) var(--r)} .ci{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .brand small{display:none} .top-in{padding:8px 12px;gap:8px} .wrap{padding:16px 12px 50px}
+  .hero{flex-direction:column;text-align:center;padding:26px 18px} .hero h1{font-size:28px}
+  .qgrid,.fgrid,.kpis{grid-template-columns:repeat(2,1fr)} .flow{grid-template-columns:repeat(2,1fr)} .sw{grid-template-columns:repeat(3,1fr)}
+  .ph h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ovl"></div>
+<script>
+/* =========================================================
+   ครัวคราม · Mockup v0.1 (2026-12-04)
+   ไฟล์เดียว: แอปลูกค้า + หลังบ้าน (ครัว · หัวหน้า · แคชเชียร์)
+   ข้อมูลเก็บใน localStorage ชั่วคราว · ของจริงจะย้ายไป Google Sheet
+   ========================================================= */
+const VER='v0.3 · 2026-12-04';
+const IMG=/*IMG*/{"padthai": "img/padthai.jpg", "krapao": "img/krapao.jpg", "khaomankai": "img/khaomankai.jpg", "pinerice": "img/pinerice.jpg", "khaosoi": "img/khaosoi.jpg", "boatnoodle": "img/boatnoodle.jpg", "padseeew": "img/padseeew.jpg", "friedrice": "img/friedrice.jpg", "tomyum": "img/tomyum.jpg", "greencurry": "img/greencurry.jpg", "massaman": "img/massaman.jpg", "tomkha": "img/tomkha.jpg", "fish": "img/fish.jpg", "grillchicken": "img/grillchicken.jpg", "satay": "img/satay.jpg", "springroll": "img/springroll.jpg", "somtam": "img/somtam.jpg", "larb": "img/larb.jpg", "glassnoodle": "img/glassnoodle.jpg", "beefsalad": "img/beefsalad.jpg", "freshroll": "img/freshroll.jpg", "wings": "img/wings.jpg", "shrimp": "img/shrimp.jpg", "mangosalad": "img/mangosalad.jpg", "thaitea": "img/thaitea.jpg", "icedcoffee": "img/icedcoffee.jpg", "coconut": "img/coconut.jpg", "limesoda": "img/limesoda.jpg", "watermelon": "img/watermelon.jpg", "matcha": "img/matcha.jpg", "orange": "img/orange.jpg", "mangosmoothie": "img/mangosmoothie.jpg", "mangosticky": "img/mangosticky.jpg", "coconuticecream": "img/coconuticecream.jpg", "bualoi": "img/bualoi.jpg", "tubtim": "img/tubtim.jpg", "roti": "img/roti.jpg", "friedbanana": "img/friedbanana.jpg", "fruit": "img/fruit.jpg", "khanomthuai": "img/khanomthuai.jpg"};
+const LATE_MIN=15;
+const CATS=[['c1','จานเดียว'],['c2','กับข้าว'],['c3','ยำ ทานเล่น'],['c4','เครื่องดื่ม'],['c5','ของหวาน']];
+const MENU=[
+ ['padthai','c1','ผัดไทยกุ้งสด','เส้นจันท์เหนียวนุ่ม ซอสมะขามสูตรร้าน',120],
+ ['krapao','c1','กะเพราหมูสับไข่ดาว','กะเพราแท้หอมฉุน ไข่ดาวขอบกรอบ',89],
+ ['khaomankai','c1','ข้าวมันไก่','ไก่ต้มเนื้อนุ่ม น้ำจิ้มเต้าเจี้ยว',79],
+ ['pinerice','c1','ข้าวผัดสับปะรด','ผัดผงกะหรี่ กุ้งสด เม็ดมะม่วง',139],
+ ['khaosoi','c1','ข้าวซอยไก่','น้ำแกงเข้มข้นแบบเชียงใหม่',109],
+ ['boatnoodle','c1','ก๋วยเตี๋ยวเรือ','น้ำซุปเข้มข้น หอมเครื่องเทศ',69],
+ ['padseeew','c1','ผัดซีอิ๊วหมู','เส้นใหญ่ผัดไฟแรง คะน้ากรอบ',89],
+ ['friedrice','c1','ข้าวผัดปู','เนื้อปูก้อน ข้าวหอมมะลิ',149],
+ ['tomyum','c2','ต้มยำกุ้งน้ำข้น','กุ้งแม่น้ำ รสจัดจ้าน หอมสมุนไพร',189],
+ ['greencurry','c2','แกงเขียวหวานไก่','กะทิสด มะเขือเปราะ โหระพา',149],
+ ['massaman','c2','มัสมั่นไก่','เครื่องแกงหอม มันฝรั่งนุ่ม',159],
+ ['tomkha','c2','ต้มข่าไก่','กะทิหอมมัน เปรี้ยวนวล',139],
+ ['fish','c2','ปลากะพงนึ่งมะนาว','ปลาสดทั้งตัว น้ำยำมะนาวพริกสด',359],
+ ['grillchicken','c2','ไก่ย่างสมุนไพร','หมักข้ามคืน ย่างเตาถ่าน',169],
+ ['satay','c2','หมูสะเต๊ะ','10 ไม้ น้ำจิ้มถั่ว อาจาด',99],
+ ['springroll','c2','ปอเปี๊ยะทอด','แป้งกรอบ ไส้ผักวุ้นเส้น',89],
+ ['somtam','c3','ส้มตำไทย','มะละกอกรอบ ถั่วลิสง กุ้งแห้ง',79],
+ ['larb','c3','ลาบหมู','ข้าวคั่วหอม พริกป่น สะระแหน่',99],
+ ['glassnoodle','c3','ยำวุ้นเส้น','หมูสับ กุ้งสด น้ำยำรสจัด',109],
+ ['beefsalad','c3','น้ำตกหมู','คอหมูย่าง คลุกเครื่องลาบ',119],
+ ['freshroll','c3','ปอเปี๊ยะสด','ผักสด กุ้ง น้ำจิ้มซีฟู้ด',89],
+ ['wings','c3','ปีกไก่ทอด','ทอดกรอบ เกลือ กระเทียม',99],
+ ['shrimp','c3','กุ้งชุบแป้งทอด','กุ้งตัวโต แป้งบางกรอบ',149],
+ ['mangosalad','c3','ยำรวมมิตร','ทะเลรวม น้ำยำพริกสด',129],
+ ['thaitea','c4','ชาไทยเย็น','ชาเข้ม นมหอม หวานกำลังดี',55],
+ ['icedcoffee','c4','กาแฟเย็น','กาแฟโบราณ คั่วเข้ม',55],
+ ['coconut','c4','มะพร้าวน้ำหอม','ลูกสด แช่เย็นฉ่ำ',69],
+ ['limesoda','c4','น้ำแดงมะนาวโซดา','น้ำแดง มะนาวสด ซ่าชื่นใจ',49],
+ ['watermelon','c4','แตงโมปั่น','แตงโมล้วน ไม่ผสมน้ำเชื่อม',59],
+ ['matcha','c4','มัทฉะลาเต้เย็น','มัทฉะแท้ นมสด',75],
+ ['orange','c4','น้ำส้มคั้นสด','ส้มสายน้ำผึ้ง คั้นแก้วต่อแก้ว',65],
+ ['mangosmoothie','c4','มะม่วงปั่น','มะม่วงน้ำดอกไม้สุก',69],
+ ['mangosticky','c5','ข้าวเหนียวมะม่วง','ข้าวเหนียวมูน กะทิสด',99],
+ ['coconuticecream','c5','ไอศกรีมกะทิ','กะทิสด ถั่วลิสงคั่ว',59],
+ ['bualoi','c5','บัวลอยไข่หวาน','แป้งนุ่ม น้ำกะทิอุ่น',49],
+ ['tubtim','c5','ทับทิมกรอบ','แห้วกรอบ กะทิเย็น',49],
+ ['roti','c5','โรตีกล้วยหอม','แป้งกรอบ นมข้นหวาน',69],
+ ['friedbanana','c5','กล้วยทอด','กล้วยน้ำว้า งาขาว กรอบนอก',45],
+ ['fruit','c5','ผลไม้รวม','ผลไม้ตามฤดูกาล แช่เย็น',89],
+ ['khanomthuai','c5','ขนมถ้วย','หน้ากะทิเค็มมัน ตัวหวานหอม',39],
+].map(m=>({id:m[0],cat:m[1],name:m[2],desc:m[3],price:m[4],img:IMG[m[0]]||''}));
+const M=Object.fromEntries(MENU.map(m=>[m.id,m]));
+const ZONES={A:'ในร้าน',B:'ระเบียง',C:'สวน'};
+const TABLES=[];
+[['A',8],['B',6],['C',6]].forEach(([z,n])=>{for(let i=1;i<=n;i++){const id=z+i;TABLES.push({id,zone:z,zname:ZONES[z],key:tkey(id)})}});
+function tkey(id){let h=2166136261;for(const c of 'kruakram-'+id){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36).padStart(7,'0')}
+const T=Object.fromEntries(TABLES.map(t=>[t.id,t]));
+const STAFF=['สมชาย ใจดี (ชาย)','วิไล ทองสุข (ไหม)','อนันต์ ศรีสุข (นัน)','พรทิพย์ แก้วใส (ทิพย์)'];
+
+/* ---------- state ---------- */
+const KEY='kruakram_mock_v1';
+let S=load();
+const UI={view:'home',table:null,cat:'c1',ctab:'menu',cart:{},staff:STAFF[0],sound:false,bill:null,floorT:null,more:{}};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)return s}catch(e){}return seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function seed(){
+  const now=Date.now(),mn=60000;const s={items:[],bills:[],seq:1,pp:''};
+  const mk=(table,ago,list)=>{
+    let b=s.bills.find(x=>x.table===table&&!x.closedAt);
+    if(!b){b={id:'B'+String(s.bills.length+1).padStart(4,'0'),table,openedAt:now-ago*mn,closedAt:null,total:0,call:false};s.bills.push(b)}
+    const round=(Math.max(0,...s.items.filter(i=>i.billId===b.id).map(i=>i.round)))+1;
+    const oid='O'+String(s.seq++).padStart(4,'0');
+    list.forEach(([mid,qty,st,note,acc,dn],k)=>{const m=M[mid];
+      s.items.push({id:oid+'-'+(k+1),orderId:oid,round,table,billId:b.id,menuId:mid,name:m.name,price:m.price,qty,note:note||'',status:st,
+        orderedAt:now-ago*mn,acceptedBy:st==='new'?'':STAFF[k%3],acceptedAt:st==='new'?null:now-(ago-(acc||1))*mn,doneAt:st==='done'?now-(ago-(dn||8))*mn:null})});
+  };
+  mk('A2',52,[['tomyum',1,'done'],['krapao',2,'done','เผ็ดน้อย'],['thaitea',2,'done']]);
+  mk('A2',19,[['fish',1,'cooking','',2],['mangosticky',2,'cooking','',3]]);
+  mk('A5',11,[['padthai',2,'cooking','ไม่ใส่ถั่ว',1],['somtam',1,'cooking','เผ็ดมาก',2],['limesoda',2,'done','',1,3]]);
+  mk('B1',34,[['khaosoi',1,'done'],['satay',1,'done'],['icedcoffee',1,'done']]);
+  mk('C3',3,[['greencurry',1,'new'],['grillchicken',1,'new'],['coconut',2,'new']]);
+  mk('A7',1,[['wings',1,'new'],['watermelon',2,'new','หวานน้อย']]);
+  return s;
+}
+function resetAll(){S=seed();save();UI.cart={};toast('รีเซ็ตข้อมูลตัวอย่างแล้ว');render()}
+window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render()}});
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht=n=>'฿'+Number(n).toLocaleString('en-US');
+const p2=n=>String(n).padStart(2,'0');
+function dt(ts){const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function tm(ts){const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function tms(ts){const d=new Date(ts);return tm(ts)+':'+p2(d.getSeconds())}
+function dur(ms){const s=Math.max(0,Math.floor(ms/1000));const m=Math.floor(s/60);return m>=60?Math.floor(m/60)+':'+p2(m%60)+':'+p2(s%60):p2(m)+':'+p2(s%60)}
+function mins(ms){return Math.max(0,Math.floor(ms/60000))}
+const since=(ts,cls='')=>`<span class="tm ${cls}" data-since="${ts}">${dur(Date.now()-ts)}</span>`;
+function openBill(table){return S.bills.find(b=>b.table===table&&!b.closedAt)}
+function billItems(b){return b?S.items.filter(i=>i.billId===b.id):[]}
+function billTotal(b){return billItems(b).reduce((a,i)=>a+i.price*i.qty,0)}
+const pend=()=>S.items.filter(i=>i.status!=='done'&&openBillById(i.billId));
+function openBillById(id){const b=S.bills.find(x=>x.id===id);return b&&!b.closedAt}
+const newItems=()=>S.items.filter(i=>i.status==='new');
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const stPill=s=>s==='new'?'<span class="pill p-new">รอครัวรับ</span>':s==='cooking'?'<span class="pill p-cook">กำลังทำ</span>':'<span class="pill p-done">เสร็จแล้ว</span>';
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<div class="empty sm">โหลดตัวสร้าง QR ไม่ได้ (ต้องต่อเน็ต)</div>'}}
+function tableUrl(t){return location.origin+location.pathname+'?t='+t.id+'&k='+t.key}
+
+/* ---------- logo ---------- */
+function logo(v='A',mode='blue'){
+  const bg=mode==='blue'?'#1549E6':mode==='white'?'#fff':'#0C1A3D', fg=mode==='white'?'#1549E6':'#fff', rd='#E5252A';
+  if(v==='A')return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="58" fill="${bg}"/><circle cx="60" cy="60" r="50" fill="none" stroke="${fg}" stroke-width="1.5" opacity=".45"/>
+    <path d="M26 62h68a34 30 0 0 1-68 0z" fill="${fg}"/><rect x="46" y="92" width="28" height="6" rx="3" fill="${fg}"/>
+    <path d="M47 50c-5-7 5-10 0-18M60 50c-5-7 5-10 0-18M73 50c-5-7 5-10 0-18" fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="88" cy="34" r="9" fill="${rd}"/><path d="M36 70c8 9 28 12 44 2" fill="none" stroke="${bg}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/></svg>`;
+  if(v==='B')return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="112" height="112" rx="30" fill="${bg}"/>
+    <path d="M38 88V52a22 22 0 0 1 44 0v36" fill="none" stroke="${fg}" stroke-width="13" stroke-linecap="round"/>
+    <path d="M38 62c9-9 15-2 22 0" fill="none" stroke="${fg}" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="26" r="10" fill="${rd}"/></svg>`;
+  return `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="120" rx="26" fill="${bg}"/>
+    <text x="150" y="66" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="800" font-size="50" fill="${fg}">ครัวคราม</text>
+    <path d="M62 86c22-10 34 8 58 0s36-8 58 0 38 6 60-2" fill="none" stroke="${rd}" stroke-width="6" stroke-linecap="round"/>
+    <text x="150" y="108" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="500" font-size="11" letter-spacing="6" fill="${fg}" opacity=".85">KRUA KRAM</text></svg>`;
+}
+const brand=(sub='THAI KITCHEN')=>`<div class="brand" onclick="go('home')">${logo('A','white')}<div><b>ครัวคราม</b><small>${sub}</small></div></div>`;
+const IC={
+ qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+ pan:'<svg viewBox="0 0 24 24"><path d="M3 11h14a7 7 0 0 1-14 0zM17 12l5-3M8 7c-1-2 1-2 0-4M12 7c-1-2 1-2 0-4"/></svg>',
+ eye:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+ cash:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/></svg>',
+ brush:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-2 0-2-3 0-4s4 0 5-2"/></svg>',
+ sheet:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',
+ chart:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11h18a9 8 0 0 1-18 0zM9 7c-1-2 1-2 0-4M15 7c-1-2 1-2 0-4"/></svg>'
+};
+
+/* ---------- router ---------- */
+function go(v,arg){UI.view=v;if(v==='cust'){UI.table=arg||UI.table||'A1';UI.ctab='menu';UI.cart={}}closePop();window.scrollTo(0,0);render();
+  history.replaceState(null,'',location.pathname+(v==='cust'?'?t='+UI.table+'&k='+T[UI.table].key:'#'+v))}
+function render(){
+  const v=UI.view;
+  $('#app').innerHTML = v==='cover'?vCover(): v==='cust'?vCust(): topBar()+`<div class="wrap">${({home:vHome,qr:vQr,kitchen:vKitchen,floor:vFloor,cashier:vCashier,dash:vDash,ci:vCi,data:vData}[v]||vHome)()}</div><div class="ver">แอปทดสอบ ร้านอาหารพี่โอม ${VER} · ข้อมูลตัวอย่างเก็บในเครื่องนี้เท่านั้น</div>`;
+  tick();
+}
+function topBar(){
+  const n=newItems().length;
+  const tabs=[['home','หน้ารวม'],['cust','สั่งอาหาร (ลูกค้า)',0,'cu'],['qr','QR โต๊ะ (ลูกค้า)',0,'cu'],['kitchen','ครัว (ร้าน)',n],['floor','สถานะโต๊ะ (ร้าน)'],['cashier','คิดเงิน (ร้าน)'],['dash','สรุปยอด (ร้าน)'],['data','ข้อมูลที่เก็บ (ร้าน)'],['ci','CI ร้าน']];
+  return `<div class="top"><div class="top-in">${brand()}<div class="tabs">${tabs.map(t=>`<button class="tab ${t[3]||''} ${UI.view===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}${t[2]?`<span class="dot">${t[2]}</span>`:''}</button>`).join('')}</div></div></div>`;
+}
+
+/* ---------- HOME ---------- */
+function vHome(){
+  const cu=[
+   ["go('cust','A1')",'phone','สั่งอาหาร (ลูกค้า)','เลือกเมนูตามหมวด ใส่ตะกร้า กดยืนยัน สั่งเพิ่มได้ระหว่างนั่ง'],
+   ["go('cust','A2');UI.ctab='ord';render()",'box','ดูที่สั่งแล้ว (ลูกค้า)','ดูว่าสั่งอะไรไป ยอดเท่าไร จานไหนครัวทำเสร็จ เรียกเช็คบิล'],
+   ["go('qr')",'qr','QR ประจำโต๊ะ (ลูกค้า)','20 โต๊ะ 3 โซน QR ไม่ซ้ำกัน ลูกค้าแสกนเข้าหน้าสั่งของโต๊ะตัวเอง'],
+   ["go('kitchen')",'bell','ลองแบบ 2 จอ','เปิดแอปนี้ 2 แท็บในเครื่องเดียว แท็บหนึ่งสั่ง อีกแท็บเป็นครัว ออเดอร์เด้งข้ามทันที'],
+  ];
+  const sh=[
+   ["go('kitchen')",'pan','จอครัว (ร้าน)','ออเดอร์ใหม่มีเสียงเตือน กดรับทำ เห็นคนรับและเวลา กดเสร็จ'],
+   ["go('floor')",'eye','สถานะโต๊ะ (ร้าน)','หัวหน้าดูว่าโต๊ะไหนรออะไร นานเท่าไร เกิน '+LATE_MIN+' นาทีขึ้นสีแดง'],
+   ["go('cashier')",'cash','คิดเงิน (ร้าน)','สรุปบิล QR PromptPay ตามยอด รับเงินแล้วปิดโต๊ะ'],
+   ["go('dash')",'chart','สรุปยอด (ร้าน)','วันนี้ขายอะไรดี ขายดีต่อเนื่อง ไม่มีคนสั่ง กราฟยอด 7 และ 30 วัน'],
+   ["go('data')",'sheet','ข้อมูลที่เก็บ (ร้าน)','ทุกรายการมีโต๊ะ วันที่ เวลา คนรับ เวลาเสร็จ พร้อมลง Google Sheet'],
+   ["go('ci')",'brush','CI และโลโก้','โลโก้ 3 แบบ ชุดสี น้ำเงิน 60 ขาว 30 แดง 10'],
+  ];
+  const tl=(a,c)=>a.map(t=>`<button class="card tile ${c}" onclick="${t[0]}"><div class="ic">${IC[t[1]]}</div><b>${t[2]}</b><span>${t[3]}</span></button>`).join('');
+  return `<div class="hero">${logo('A','white').replace('<svg','<svg class="lg"')}<div style="position:relative;z-index:1"><span class="cv-badge" style="margin:0 0 8px">แอปทดสอบ</span><h1>ร้านอาหารพี่โอม</h1><p>ระบบสั่งอาหารที่โต๊ะด้วย QR พร้อมจอครัว สถานะโต๊ะ คิดเงิน PromptPay และสรุปยอด กดเล่นได้ทุกปุ่ม ข้อมูลเป็นตัวอย่างทั้งหมด</p>
+   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn btn-r" onclick="go('cust','A1')">ลองสั่งอาหาร โต๊ะ A1</button><button class="btn" style="background:rgba(255,255,255,.16);color:#fff" onclick="resetAll()">รีเซ็ตข้อมูลตัวอย่าง</button></div></div></div>
+  <div class="grp"><span class="grp-t cu">ฝั่งลูกค้า</span><span class="muted sm">ลูกค้าใช้บนมือถือตัวเอง หลังแสกน QR ที่โต๊ะ</span></div>
+  <div class="tiles">${tl(cu,'cu')}</div>
+  <div class="grp"><span class="grp-t">ฝั่งร้าน</span><span class="muted sm">พนักงาน ครัว หัวหน้า แคชเชียร์ และเจ้าของร้าน</span></div>
+  <div class="tiles t3">${tl(sh,'')}</div>
+  <div class="sec">ขั้นตอนทั้งระบบ</div>
+  <div class="flow">${['ลูกค้าแสกน QR ที่โต๊ะ','เลือกเมนู ใส่ตะกร้า กดยืนยัน','ครัวได้ยินเสียงเตือน กดรับทำ','ทำเสร็จ กดเสร็จ หัวหน้าเห็นทุกโต๊ะ','ลูกค้าสั่งเพิ่มได้ ดูยอดรวมได้','คิดเงิน PromptPay แล้วเคลียร์โต๊ะ'].map((t,i)=>`<div><b>${i+1}</b>${t}</div>`).join('')}</div>`;
+}
+
+/* ---------- QR ---------- */
+function vQr(){
+  return `<div class="ph"><div><h1>QR ประจำโต๊ะ</h1><p>20 โต๊ะ 3 โซน แต่ละโต๊ะมีรหัสลับของตัวเองในลิงก์ กันคนเดาเลขโต๊ะ ของจริงสั่งพิมพ์ตั้งโต๊ะได้เลย</p></div></div>`+
+  Object.keys(ZONES).map(z=>`<div class="zone-h"><i></i>โซน ${z} · ${ZONES[z]}</div><div class="qgrid">${TABLES.filter(t=>t.zone===z).map(t=>`
+    <div class="card tent"><div class="tent-h">${logo('A','white')}ครัวคราม</div><div class="q">${qrSvg(tableUrl(t))}</div>
+    <div class="tn">${t.id}</div><div class="ts">สแกนเพื่อสั่งอาหาร · ${t.zname}</div>
+    <button class="btn btn-o btn-s" onclick="go('cust','${t.id}')">จำลองแสกนโต๊ะนี้</button><div class="bar"></div></div>`).join('')}</div>`).join('');
+}
+
+/* ---------- CUSTOMER ---------- */
+function cartCount(){return Object.values(UI.cart).reduce((a,c)=>a+c.qty,0)}
+function cartTotal(){return Object.values(UI.cart).reduce((a,c)=>a+c.qty*M[c.id].price,0)}
+/* โหลดรูปทุกหมวดล่วงหน้าเงียบๆ หลังหน้าแรกขึ้นแล้ว กดเปลี่ยนหมวดจึงเห็นรูปทันที */
+function preloadImgs(){if(window._pre)return;window._pre=1;setTimeout(()=>MENU.forEach(m=>{const i=new Image();i.decoding='async';i.src=m.img}),400)}
+function vCust(){
+  preloadImgs();
+  const t=T[UI.table],b=openBill(t.id),its=billItems(b),nOrd=its.reduce((a,i)=>a+i.qty,0);
+  let body;
+  if(UI.ctab==='menu'){
+    const list=MENU.filter(m=>m.cat===UI.cat);
+    const inCart=id=>Object.values(UI.cart).filter(c=>c.id===id).reduce((a,c)=>a+c.qty,0);
+    body=`<div class="cats">${CATS.map(c=>`<button class="cat ${UI.cat===c[0]?'on':''}" onclick="UI.cat='${c[0]}';render()">${c[1]}</button>`).join('')}</div>
+    <div class="cat-t"><b>${CATS.find(c=>c[0]===UI.cat)[1]}</b><span class="muted sm">${list.length} รายการ</span></div>
+    <div class="mgrid">${list.map(m=>`<button class="card mc" onclick="openItem('${m.id}')"><div class="im"><img src="${m.img}" alt="" decoding="async">${inCart(m.id)?`<span class="bq">${inCart(m.id)}</span>`:''}</div>
+      <div class="bd"><b>${m.name}</b><span>${m.desc}</span><div class="pr"><i>${baht(m.price)}</i><span class="add">+</span></div></div></button>`).join('')}</div>`;
+  }else{
+    if(!its.length) body=`<div class="empty" style="margin-top:30px">${IC.box}<div>ยังไม่ได้สั่งอาหาร</div><button class="btn btn-p" style="margin-top:14px" onclick="UI.ctab='menu';render()">ดูเมนู</button></div>`;
+    else{
+      const rounds=[...new Set(its.map(i=>i.round))].sort((a,b)=>b-a);
+      body=`<div class="sum"><div><small>สั่งแล้ว</small><b>${nOrd} ที่</b></div><div><small>ยอดรวม</small><b>${baht(billTotal(b))}</b></div><div><small>เข้าโต๊ะ</small><b>${tm(b.openedAt)}</b></div></div>`+
+      rounds.map(r=>{const ri=its.filter(i=>i.round===r);return `<div class="card rnd"><div class="rnd-h"><b>สั่งรอบที่ ${r}</b><span class="muted sm">${dt(ri[0].orderedAt)} ${tm(ri[0].orderedAt)}</span></div>
+        ${ri.map(i=>`<div class="li"><div class="th" style="background-image:url('${M[i.menuId].img}')"></div><div class="grow"><b>${i.name}</b><span class="muted sm">${i.qty} x ${baht(i.price)}${i.note?' · '+esc(i.note):''}</span></div><div style="text-align:right">${stPill(i.status)}<div class="num sm" style="margin-top:3px;font-weight:600">${baht(i.qty*i.price)}</div></div></div>`).join('')}</div>`}).join('')+
+      `<div style="padding:4px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn btn-p" onclick="UI.ctab='menu';render()">สั่งเพิ่ม</button><button class="btn btn-o" onclick="callBill()" ${b.call?'disabled style="opacity:.6"':''}>${b.call?'เรียกเช็คบิลแล้ว':'เรียกเช็คบิล'}</button></div>`;
+    }
+  }
+  const n=cartCount();
+  return `<div class="cu-bg"><div class="phone">
+   <div class="cu-h"><div class="row">${brand('สั่งอาหารที่โต๊ะ').replace("onclick=\"go('home')\"",'')}<div class="tchip"><small>โต๊ะ · ${t.zname}</small><b>${t.id}</b></div></div>
+    <div class="cu-hi">ยินดีต้อนรับ<span>เลือกเมนูแล้วกดยืนยัน ครัวจะเริ่มทำทันที</span></div></div>
+   <div class="seg"><button class="${UI.ctab==='menu'?'on':''}" onclick="UI.ctab='menu';render()">เมนูอาหาร</button><button class="${UI.ctab==='ord'?'on':''}" onclick="UI.ctab='ord';render()">ที่สั่งแล้ว${nOrd?' ('+nOrd+')':''}</button></div>
+   ${body}
+   <div style="text-align:center;padding:22px 0 0"><button class="muted sm" style="text-decoration:underline" onclick="go('home')">กลับหน้ารวม mockup</button><div class="muted" style="font-size:11px;margin-top:4px">${VER}</div></div>
+   ${n&&UI.ctab==='menu'?`<div class="cbar"><button class="btn btn-r btn-w" onclick="openCart()"><span class="row"><span class="cn">${n}</span>ดูตะกร้า</span><span>${baht(cartTotal())}</span></button></div>`:''}
+  </div></div>`;
+}
+let D=null;
+function openItem(id){D={id,qty:1,opt:'',note:''};drawItem()}
+/* วาดหน้ารายละเอียดครั้งเดียว แล้วแก้เฉพาะจุดที่เปลี่ยน (ไม่วาดใหม่ทั้งกล่อง จอจึงไม่กระพริบ) */
+function drawItem(){
+  const m=M[D.id];const opts=m.cat==='c4'?['หวานปกติ','หวานน้อย','ไม่หวาน']:m.cat==='c5'?[]:['ไม่เผ็ด','เผ็ดน้อย','เผ็ดมาก'];
+  pop(`<div class="d-im"><img src="${m.img}" alt="" decoding="async"><button class="x" onclick="closePop()">×</button></div>
+  <div class="pop-b" style="padding-top:14px"><div class="row sp" style="align-items:flex-start"><h3 style="font-size:20px">${m.name}</h3><b class="num" style="font-size:20px;color:var(--blue-d)">${baht(m.price)}</b></div>
+   <p class="muted" style="margin:2px 0 10px">${m.desc}</p>
+   ${opts.length?`<div class="sm fd" style="font-weight:600">ตัวเลือก</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-o="${i}" onclick="selOpt(this)">${o}</button>`).join('')}</div>`:''}
+   <input class="inp" id="dnote" placeholder="หมายเหตุถึงครัว (ถ้ามี)" value="${esc(D.note)}">
+   <div class="row sp" style="margin-top:14px"><div class="qty"><button onclick="setQty(-1)">−</button><b id="dq">${D.qty}</b><button onclick="setQty(1)">+</button></div>
+   <button class="btn btn-p grow" id="dadd" onclick="addCart()">ใส่ตะกร้า · ${baht(m.price*D.qty)}</button></div></div>`);
+}
+function selOpt(el){const o=el.textContent;D.opt=D.opt===o?'':o;document.querySelectorAll('.pop .opt').forEach(b=>b.classList.toggle('on',b.textContent===D.opt))}
+function setQty(d){D.qty=Math.max(1,D.qty+d);$('#dq').textContent=D.qty;$('#dadd').textContent='ใส่ตะกร้า · '+baht(M[D.id].price*D.qty)}
+function keepNote(){const e=$('#dnote');if(e)D.note=e.value}
+function addCart(){keepNote();const note=[D.opt,D.note.trim()].filter(Boolean).join(' · ');const k=D.id+'|'+note;
+  if(UI.cart[k])UI.cart[k].qty+=D.qty;else UI.cart[k]={id:D.id,qty:D.qty,note};closePop();toast('ใส่ตะกร้าแล้ว');render()}
+function openCart(){
+  const ks=Object.keys(UI.cart);if(!ks.length){closePop();render();return}
+  pop(`<div class="pop-h"><h3>ตะกร้า · โต๊ะ ${UI.table}</h3><button class="x" onclick="closePop()">×</button></div><div class="pop-b">
+   ${ks.map((k,ix)=>{const c=UI.cart[k],m=M[c.id];return `<div class="li"><div class="th" style="background-image:url('${m.img}')"></div><div class="grow"><b>${m.name}</b><span class="muted sm">${baht(m.price)}${c.note?' · '+esc(c.note):''}</span></div>
+     <div class="qty"><button onclick="chg(${ix},-1)">−</button><b>${c.qty}</b><button onclick="chg(${ix},1)">+</button></div></div>`}).join('')}
+   <div class="tot"><span>รวม ${cartCount()} ที่</span><b>${baht(cartTotal())}</b></div>
+   <button class="btn btn-r btn-w" style="min-height:52px;font-size:16px" onclick="confirmOrder()">ยืนยันสั่งอาหาร</button>
+   <button class="btn btn-g btn-w" style="margin-top:8px" onclick="closePop()">เลือกเมนูเพิ่ม</button></div>`);
+}
+function chg(ix,d){const k=Object.keys(UI.cart)[ix];const c=k&&UI.cart[k];if(!c)return;c.qty+=d;if(c.qty<=0)delete UI.cart[k];render();openCart()}
+function confirmOrder(){
+  const now=Date.now(),table=UI.table;let b=openBill(table);
+  if(!b){b={id:'B'+String(S.bills.length+1).padStart(4,'0'),table,openedAt:now,closedAt:null,total:0,call:false};S.bills.push(b)}
+  const round=Math.max(0,...billItems(b).map(i=>i.round))+1,oid='O'+String(S.seq++).padStart(4,'0');
+  Object.values(UI.cart).forEach((c,k)=>{const m=M[c.id];S.items.push({id:oid+'-'+(k+1),orderId:oid,round,table,billId:b.id,menuId:c.id,name:m.name,price:m.price,qty:c.qty,note:c.note,status:'new',orderedAt:now,acceptedBy:'',acceptedAt:null,doneAt:null})});
+  save();UI.cart={};UI.ctab='ord';closePop();toast('ส่งออเดอร์เข้าครัวแล้ว');render();
+}
+function callBill(){const b=openBill(UI.table);if(b){b.call=true;save();toast('แจ้งพนักงานแล้ว');render()}}
+
+/* ---------- KITCHEN ---------- */
+function vKitchen(){
+  const nw=S.items.filter(i=>i.status==='new').sort((a,b)=>a.orderedAt-b.orderedAt);
+  const ck=S.items.filter(i=>i.status==='cooking').sort((a,b)=>a.acceptedAt-b.acceptedAt);
+  const dn=S.items.filter(i=>i.status==='done').sort((a,b)=>b.doneAt-a.doneAt);
+  const groups=[...new Set(nw.map(i=>i.orderId))];
+  const showD=UI.more.kd?dn:dn.slice(0,6);
+  return `<div class="ph"><div><h1>จอครัว</h1><p>กดรับทำทีละรายการหรือรับทั้งออเดอร์ ระบบจดชื่อคนรับและเวลาให้เอง</p></div>
+    <button class="btn ${UI.sound?'btn-p':'btn-o'}" onclick="toggleSound()">${UI.sound?'เสียงเตือน: เปิดอยู่':'เปิดเสียงเตือนออเดอร์ใหม่'}</button></div>
+  <div class="card" style="padding:12px 14px;margin-bottom:14px"><div class="staff"><span class="fd" style="font-weight:600">คนที่กดรับตอนนี้:</span>${STAFF.map((s,i)=>`<button class="chip ${UI.staff===s?'on':''}" onclick="UI.staff=STAFF[${i}];render()">${s}</button>`).join('')}</div></div>
+  ${nw.length?`<div class="alarm">${IC.bell}<span class="grow">มีออเดอร์ใหม่ ${groups.length} ออเดอร์ (${nw.length} รายการ) ยังไม่มีคนรับ ${UI.sound?'· เสียงจะดังจนกว่าจะกดรับครบ':'· กดเปิดเสียงเตือนที่มุมขวาบน'}</span></div>`:''}
+  <div class="kb">
+   <div class="col c1"><div class="col-h">ออเดอร์ใหม่ รอรับ<span class="cnt">${nw.length}</span></div><div class="col-b">${groups.length?groups.map(g=>{const gi=nw.filter(i=>i.orderId===g),f=gi[0];
+     return `<div class="oc new"><div class="row sp"><div class="row"><span class="tb">${f.table}</span><div><b class="fd">${g} · รอบ ${f.round}</b><div class="muted sm">สั่ง ${tm(f.orderedAt)} · ${T[f.table].zname}</div></div></div>${since(f.orderedAt)}</div>
+      <div style="margin-top:8px">${gi.map(i=>`<div class="it"><span class="q">x${i.qty}</span><div class="grow"><b>${i.name}</b>${i.note?`<div class="note">${esc(i.note)}</div>`:''}</div><button class="btn btn-o btn-s" onclick="accept('${i.id}')">รับทำ</button></div>`).join('')}</div>
+      <button class="btn btn-r btn-w" style="margin-top:8px" onclick="acceptOrder('${g}')">รับทั้งออเดอร์ (${gi.length})</button></div>`}).join(''):`<div class="empty">${IC.box}<div>ไม่มีออเดอร์ค้างรับ</div></div>`}</div></div>
+   <div class="col c2"><div class="col-h">กำลังทำ (Waiting list)<span class="cnt">${ck.length}</span></div><div class="col-b">${ck.length?ck.map(i=>`<div class="oc"><div class="row"><span class="tb">${i.table}</span><div class="grow"><b class="fd" style="font-size:16px">${i.name} <span style="color:var(--blue)">x${i.qty}</span></b>${i.note?`<div class="note">${esc(i.note)}</div>`:''}
+      <div class="muted sm">รับโดย ${i.acceptedBy} · ${tm(i.acceptedAt)}</div></div><div style="text-align:right">${since(i.acceptedAt)}<div class="muted" style="font-size:11.5px">ตั้งแต่กดรับ</div></div></div>
+      <button class="btn btn-p btn-w btn-s" style="margin-top:10px;min-height:40px" onclick="finish('${i.id}')">เสร็จแล้ว</button></div>`).join(''):`<div class="empty">${IC.box}<div>ยังไม่มีรายการที่กำลังทำ</div></div>`}</div></div>
+   <div class="col c3"><div class="col-h">เสร็จแล้ว<span class="cnt">${dn.length}</span></div><div class="col-b">${showD.length?showD.map(i=>`<div class="row" style="padding:6px 2px;border-bottom:1px dashed var(--line)"><span class="tb" style="height:32px;min-width:44px;font-size:15px;background:var(--blue)">${i.table}</span><div class="grow"><b class="fd sm">${i.name} x${i.qty}</b><div class="muted" style="font-size:12px">${i.acceptedBy} · เสร็จ ${tm(i.doneAt)} · ใช้ ${mins(i.doneAt-i.acceptedAt)} นาที</div></div></div>`).join(''):`<div class="empty">ยังไม่มี</div>`}
+     ${dn.length>6?`<button class="btn btn-g btn-s" onclick="UI.more.kd=!UI.more.kd;render()">${UI.more.kd?'ย่อ':'ดูเพิ่มอีก '+(dn.length-6)+' รายการ'}</button>`:''}</div></div>
+  </div>`;
+}
+function accept(id){const i=S.items.find(x=>x.id===id);if(!i||i.status!=='new')return;i.status='cooking';i.acceptedBy=UI.staff;i.acceptedAt=Date.now();save();render()}
+function acceptOrder(oid){const now=Date.now();S.items.filter(i=>i.orderId===oid&&i.status==='new').forEach(i=>{i.status='cooking';i.acceptedBy=UI.staff;i.acceptedAt=now});save();toast('รับออเดอร์ '+oid+' แล้ว');render()}
+function finish(id){const i=S.items.find(x=>x.id===id);if(!i)return;i.status='done';i.doneAt=Date.now();save();render()}
+/* เสียงเตือน: ดังซ้ำทุก 1.6 วิ ตราบที่ยังมีรายการ "รอรับ" */
+let AC=null;
+function toggleSound(){UI.sound=!UI.sound;if(UI.sound){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();beep()}render()}
+function beep(){if(!AC)return;[[880,0],[1175,.18],[880,.36]].forEach(([f,t])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+  const s=AC.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.16);o.start(s);o.stop(s+.17)})}
+setInterval(()=>{if(UI.sound&&newItems().length)beep()},1600);
+
+/* ---------- FLOOR ---------- */
+function tableInfo(t){const b=openBill(t.id);if(!b)return{st:'free'};const its=billItems(b),p=its.filter(i=>i.status!=='done').sort((a,b)=>a.orderedAt-b.orderedAt);
+  const oldest=p[0]?p[0].orderedAt:null;const over=oldest&&Date.now()-oldest>LATE_MIN*60000;return{b,its,p,oldest,st:!p.length?'ok':over?'over':'wait'}}
+function vFloor(){
+  const inf=TABLES.map(t=>({t,...tableInfo(t)}));const open=inf.filter(x=>x.st!=='free');const pc=open.reduce((a,x)=>a+x.p.length,0);
+  const old=Math.min(...open.filter(x=>x.oldest).map(x=>x.oldest),Infinity);const ov=inf.filter(x=>x.st==='over').length;
+  return `<div class="ph"><div><h1>สถานะโต๊ะ</h1><p>สำหรับหัวหน้า ดูว่าโต๊ะไหนรออะไร นานเท่าไรแล้ว นับจากเวลาที่ลูกค้ากดสั่ง</p></div>
+   <div class="lg-row"><span><i style="background:#FAFBFE"></i>ว่าง</span><span><i style="background:var(--blue-l);border-color:var(--blue-m)"></i>ได้ครบแล้ว</span><span><i style="border-color:var(--blue)"></i>กำลังรอ</span><span><i style="background:var(--red-l);border-color:var(--red)"></i>รอเกิน ${LATE_MIN} นาที</span></div></div>
+  <div class="kpis"><div class="card kpi"><small>โต๊ะที่มีลูกค้า</small><b>${open.length}<span style="font-size:17px;color:var(--mute)"> / 20</span></b></div><div class="card kpi"><small>รายการที่ยังไม่ได้เสิร์ฟ</small><b>${pc}</b></div>
+   <div class="card kpi"><small>รอนานที่สุด</small><b>${isFinite(old)?`<span data-since="${old}" data-plain="1">${dur(Date.now()-old)}</span>`:'-'}</b></div><div class="card kpi ${ov?'bad':''}"><small>โต๊ะที่รอเกิน ${LATE_MIN} นาที</small><b>${ov}</b></div></div>
+  ${Object.keys(ZONES).map(z=>`<div class="zone-h"><i></i>โซน ${z} · ${ZONES[z]}</div><div class="fgrid">${inf.filter(x=>x.t.zone===z).map(x=>{
+    if(x.st==='free')return `<div class="ft free"><div class="hd"><span class="nm">${x.t.id}</span><span class="pill p-free">ว่าง</span></div><div class="ft-f"><span>พร้อมรับลูกค้า</span></div></div>`;
+    const sh=x.p.slice(0,3);
+    return `<button class="ft ${x.st}" onclick="openTable('${x.t.id}')"><div class="hd"><span class="nm">${x.t.id}</span>${x.st==='ok'?'<span class="pill p-done">ได้ครบแล้ว</span>':`<span class="pill ${x.st==='over'?'p-new':'p-cook'}">รอ ${x.p.length} รายการ</span>`}</div>
+     ${x.p.length?`<div class="row sp"><span class="sm muted">รอนานสุด</span>${since(x.oldest,x.st==='over'?'late':'')}</div><ul>${sh.map(i=>`<li><span>${i.name} x${i.qty}</span><span class="${Date.now()-i.orderedAt>LATE_MIN*60000?'late':''}" data-min="${i.orderedAt}">${mins(Date.now()-i.orderedAt)} นาที</span></li>`).join('')}${x.p.length>3?`<li class="muted"><span>และอีก ${x.p.length-3} รายการ</span><span></span></li>`:''}</ul>`:`<div class="sm muted">เสิร์ฟครบ ${x.its.length} รายการ</div>`}
+     <div class="ft-f"><span>เข้า ${tm(x.b.openedAt)}</span><span class="num" style="font-weight:600;color:var(--ink)">${baht(billTotal(x.b))}</span></div></button>`}).join('')}</div>`).join('')}`;
+}
+function openTable(id){const x=tableInfo(T[id]);if(!x.b)return;
+  pop(`<div class="pop-h"><h3>โต๊ะ ${id} · ${T[id].zname}</h3><button class="x" onclick="closePop()">×</button></div><div class="pop-b"><div class="muted sm">เข้าโต๊ะ ${dt(x.b.openedAt)} ${tm(x.b.openedAt)} · ยอดรวม ${baht(billTotal(x.b))}</div>
+   <table class="tbl" style="margin-top:8px"><tr><th>รายการ</th><th>สถานะ</th><th class="r">รอมาแล้ว</th></tr>${x.its.slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||a.orderedAt-b.orderedAt).map(i=>`<tr><td><b class="fd">${i.name} x${i.qty}</b><div class="muted" style="font-size:12px">สั่ง ${tm(i.orderedAt)}${i.acceptedBy?' · รับโดย '+i.acceptedBy+' '+tm(i.acceptedAt):''}</div></td><td>${stPill(i.status)}</td>
+    <td class="r num">${i.status==='done'?'ใช้ '+mins(i.doneAt-i.orderedAt)+' นาที':since(i.orderedAt,Date.now()-i.orderedAt>LATE_MIN*60000?'late':'')}</td></tr>`).join('')}</table>
+   <button class="btn btn-p btn-w" style="margin-top:14px" onclick="UI.bill='${id}';go('cashier')">ไปหน้าคิดเงินโต๊ะนี้</button></div>`,true)}
+
+/* ---------- CASHIER ---------- */
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function ppPayload(id,amount){const f=(k,v)=>k+p2(v.length)+v;id=String(id).replace(/\D/g,'');
+  const acc=id.length>=13?f('02',id.slice(0,13)):f('01','0066'+id.replace(/^0/,'').padStart(9,'0'));
+  const s=f('00','01')+f('01',amount?'12':'11')+f('29',f('00','A000000677010111')+acc)+f('58','TH')+f('53','764')+(amount?f('54',Number(amount).toFixed(2)):'')+'6304';return s+crc16(s)}
+function vCashier(){
+  const open=S.bills.filter(b=>!b.closedAt).sort((a,b)=>(b.call-a.call)||a.openedAt-b.openedAt);
+  if(!UI.bill||!openBill(UI.bill))UI.bill=open[0]?open[0].table:null;
+  const b=UI.bill?openBill(UI.bill):null;const closed=S.bills.filter(x=>x.closedAt).sort((a,b)=>b.closedAt-a.closedAt);
+  let right=`<div class="card empty">${IC.box}<div>ไม่มีโต๊ะที่เปิดบิลอยู่</div></div>`;
+  if(b){const its=billItems(b),tot=billTotal(b),und=its.filter(i=>i.status!=='done').length;
+    const agg={};its.forEach(i=>{const k=i.menuId+'|'+i.price;agg[k]=agg[k]||{name:i.name,price:i.price,qty:0};agg[k].qty+=i.qty});
+    const real=(S.pp||'').replace(/\D/g,'');const ok=real.length===10||real.length===13;
+    right=`<div class="card bill"><div class="bill-l"><div class="row sp"><div><h2 style="font-size:22px">บิลโต๊ะ ${b.table}</h2><div class="muted sm">${b.id} · ${T[b.table].zname} · เข้า ${dt(b.openedAt)} ${tm(b.openedAt)} · นั่งมา <span data-min="${b.openedAt}">${mins(Date.now()-b.openedAt)} นาที</span></div></div>${b.call?'<span class="pill p-new">ลูกค้าเรียกเช็คบิล</span>':''}</div>
+      <table class="tbl" style="margin-top:12px"><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">ราคา</th><th class="r">รวม</th></tr>${Object.values(agg).map(a=>`<tr><td>${a.name}</td><td class="r num">${a.qty}</td><td class="r num">${a.price.toLocaleString()}</td><td class="r num"><b>${(a.qty*a.price).toLocaleString()}</b></td></tr>`).join('')}</table>
+      <div class="tot" style="padding-bottom:4px"><span>ยอดที่ต้องชำระ (รวม VAT แล้ว)</span><b style="font-size:32px">${baht(tot)}</b></div>
+      ${und?`<div class="pill p-new" style="white-space:normal;border-radius:10px;padding:8px 12px;margin-bottom:10px">ยังมี ${und} รายการที่ครัวยังไม่กดเสร็จ ตรวจกับลูกค้าก่อนปิดโต๊ะ</div>`:''}
+      <div class="row" style="flex-wrap:wrap"><button class="btn btn-r grow" style="min-height:52px" onclick="askClose('${b.table}','PromptPay')">รับเงินแล้ว · ปิดโต๊ะ ${b.table}</button><button class="btn btn-o" style="min-height:52px" onclick="askClose('${b.table}','เงินสด')">รับเงินสด</button></div></div>
+     <div class="bill-r"><div class="pp"><div class="pp-h">PromptPay · พร้อมเพย์</div>${qrSvg(ppPayload(ok?real:'0000000000',tot))}<div class="num" style="font-size:24px;font-weight:700;color:var(--blue-d);margin-top:6px">${baht(tot)}</div><div class="muted sm">ครัวคราม · โต๊ะ ${b.table}</div></div>
+      <div style="text-align:left;margin-top:12px"><label class="sm fd" style="font-weight:600">เบอร์ PromptPay ของร้าน</label><input class="inp" style="margin-top:4px" inputmode="numeric" placeholder="เบอร์ หรือเลขภาษี" value="${esc(S.pp||'')}" onchange="S.pp=this.value;save();render()">
+      <div class="muted" style="font-size:12px;margin-top:6px">${ok?'QR นี้ใช้เบอร์ที่กรอกและยอดของบิลนี้ แสกนจ่ายได้จริง':'ยังไม่ได้ใส่เบอร์ร้าน QR นี้เป็นตัวอย่างรูปแบบ ยังจ่ายไม่ได้ ใส่เบอร์แล้ว QR จะใช้ได้จริงทันที'}</div></div></div></div>`}
+  const shC=UI.more.cb?closed:closed.slice(0,10);
+  return `<div class="ph"><div><h1>คิดเงิน</h1><p>เลือกโต๊ะ ดูบิล ให้ลูกค้าแสกน PromptPay ตามยอด แล้วกดปิดโต๊ะเพื่อเคลียร์สถานะ</p></div></div>
+  <div class="cs"><div><div class="fd" style="font-weight:600;margin-bottom:8px">โต๊ะที่เปิดบิลอยู่ (${open.length})</div><div style="display:flex;flex-direction:column;gap:8px">${open.map(o=>`<button class="bl ${UI.bill===o.table?'on':''}" onclick="UI.bill='${o.table}';render()"><span class="tb">${o.table}</span><div class="grow"><b class="fd">${baht(billTotal(o))}</b><div class="muted sm">เข้า ${tm(o.openedAt)} · ${billItems(o).length} รายการ</div></div>${o.call?'<span class="pill p-new">เรียกเช็คบิล</span>':''}</button>`).join('')||'<div class="muted sm">ไม่มี</div>'}</div>
+   <div class="fd" style="font-weight:600;margin:20px 0 8px">บิลที่ปิดแล้ววันนี้ (${closed.length})</div>${closed.length?`<div class="card" style="padding:4px 10px"><table class="tbl"><tr><th>โต๊ะ</th><th>ปิดเวลา</th><th>จ่ายด้วย</th><th class="r">ยอด</th></tr>${shC.map(c=>`<tr><td><b>${c.table}</b></td><td>${tm(c.closedAt)}</td><td>${c.pay}</td><td class="r num"><b>${c.total.toLocaleString()}</b></td></tr>`).join('')}</table>${closed.length>10?`<button class="btn btn-g btn-s btn-w" style="margin:8px 0" onclick="UI.more.cb=!UI.more.cb;render()">${UI.more.cb?'ย่อ':'ดูเพิ่ม'}</button>`:''}</div>`:'<div class="muted sm">ยังไม่มีบิลที่ปิด</div>'}</div>
+   <div>${right}</div></div>`;
+}
+function askClose(table,pay){const b=openBill(table);pop(`<div class="pop-h"><h3>ปิดโต๊ะ ${table}</h3><button class="x" onclick="closePop()">×</button></div><div class="pop-b"><p>ยืนยันว่าได้รับเงิน <b class="num" style="color:var(--blue-d);font-size:20px">${baht(billTotal(b))}</b> ทาง ${pay} แล้ว</p><p class="muted sm" style="margin:4px 0 14px">ปิดแล้วโต๊ะจะกลับเป็นว่าง ลูกค้าคนถัดไปแสกน QR เดิมจะเริ่มบิลใหม่ ข้อมูลบิลเดิมยังเก็บอยู่ครบ</p>
+  <div class="row"><button class="btn btn-g grow" onclick="closePop()">ยังก่อน</button><button class="btn btn-r grow" onclick="closeBill('${table}','${pay}')">ยืนยันปิดโต๊ะ</button></div></div>`)}
+function closeBill(table,pay){const b=openBill(table);if(!b)return;const now=Date.now();b.total=billTotal(b);b.closedAt=now;b.pay=pay;b.call=false;
+  billItems(b).forEach(i=>{if(i.status!=='done'){if(!i.acceptedAt){i.acceptedAt=now;i.acceptedBy='(ปิดโต๊ะ)'}i.status='done';i.doneAt=now}});save();closePop();toast('ปิดโต๊ะ '+table+' แล้ว โต๊ะว่าง');UI.bill=null;render()}
+
+/* ---------- DATA ---------- */
+function vData(){
+  const its=S.items.slice().sort((a,b)=>b.orderedAt-a.orderedAt),sh=UI.more.d1?its:its.slice(0,10);
+  const bs=S.bills.slice().sort((a,b)=>b.openedAt-a.openedAt),sb=UI.more.d2?bs:bs.slice(0,10);
+  return `<div class="ph"><div><h1>ข้อมูลที่เก็บ</h1><p>หน้าตาเดียวกับที่จะลง Google Sheet จริง 2 แท็บ ทุกช่องเก็บเป็นข้อความ วันที่เป็น ค.ศ. เวลาไทย</p></div></div>
+  <div class="sec" style="margin-top:0">แท็บ OrderItems · 1 แถวต่อ 1 รายการอาหาร (${its.length} แถว)</div>
+  <div class="card" style="overflow:auto"><table class="tbl" style="min-width:1050px"><tr><th>order_id</th><th>โต๊ะ</th><th>โซน</th><th>วันที่</th><th>เวลาสั่ง</th><th>รอบ</th><th>เมนู</th><th class="r">จำนวน</th><th class="r">ราคา</th><th>หมายเหตุ</th><th>สถานะ</th><th>คนรับ</th><th>เวลารับ</th><th>เวลาเสร็จ</th><th>bill_id</th></tr>
+   ${sh.map(i=>`<tr><td class="num">${i.id}</td><td><b>${i.table}</b></td><td>${T[i.table].zname}</td><td class="num">${dt(i.orderedAt)}</td><td class="num">${tms(i.orderedAt)}</td><td class="num">${i.round}</td><td>${i.name}</td><td class="r num">${i.qty}</td><td class="r num">${i.price}</td><td>${esc(i.note)||'-'}</td><td>${stPill(i.status)}</td><td>${i.acceptedBy||'-'}</td><td class="num">${i.acceptedAt?tms(i.acceptedAt):'-'}</td><td class="num">${i.doneAt?tms(i.doneAt):'-'}</td><td class="num">${i.billId}</td></tr>`).join('')}</table>
+   ${its.length>10?`<div style="padding:10px"><button class="btn btn-g btn-s" onclick="UI.more.d1=!UI.more.d1;render()">${UI.more.d1?'ย่อเหลือ 10 แถว':'ดูเพิ่มอีก '+(its.length-10)+' แถว'}</button></div>`:''}</div>
+  <div class="sec">แท็บ Bills · 1 แถวต่อ 1 รอบลูกค้าของโต๊ะ (${bs.length} แถว)</div>
+  <div class="card" style="overflow:auto"><table class="tbl" style="min-width:720px"><tr><th>bill_id</th><th>โต๊ะ</th><th>วันที่</th><th>เวลาเข้า</th><th>เวลาปิด</th><th>นั่งกี่นาที</th><th>จ่ายด้วย</th><th class="r">ยอดรวม</th><th>สถานะ</th></tr>
+   ${sb.map(b=>`<tr><td class="num">${b.id}</td><td><b>${b.table}</b></td><td class="num">${dt(b.openedAt)}</td><td class="num">${tms(b.openedAt)}</td><td class="num">${b.closedAt?tms(b.closedAt):'-'}</td><td class="num">${mins((b.closedAt||Date.now())-b.openedAt)}</td><td>${b.pay||'-'}</td><td class="r num"><b>${(b.closedAt?b.total:billTotal(b)).toLocaleString()}</b></td><td>${b.closedAt?'<span class="pill p-done">ปิดแล้ว</span>':'<span class="pill p-cook">เปิดอยู่</span>'}</td></tr>`).join('')}</table>
+   ${bs.length>10?`<div style="padding:10px"><button class="btn btn-g btn-s" onclick="UI.more.d2=!UI.more.d2;render()">${UI.more.d2?'ย่อ':'ดูเพิ่ม'}</button></div>`:''}</div>`;
+}
+
+/* ---------- COVER ---------- */
+function vCover(){
+  return `<div class="cover"><div class="cv-in">
+   <span class="cv-badge">แอปทดสอบ</span><br>${logo('A','white')}
+   <h1>ร้านอาหารพี่โอม</h1><p>ระบบสั่งอาหารที่โต๊ะด้วย QR · จอครัว · คิดเงิน PromptPay · สรุปยอด</p>
+   <div class="cv-note">แอปนี้เป็นแอปทดสอบ ยังไม่ได้ใช้งานจริง ชื่อร้าน เมนู และตัวเลขทั้งหมดเป็นตัวอย่าง ไม่มีการส่งออเดอร์หรือจ่ายเงินจริง ข้อมูลที่ลองกดจะเก็บอยู่ในเครื่องนี้เท่านั้น</div>
+   <div class="cv-btns"><button class="cv-b cu" onclick="go('cust','A1')"><b>เข้าแบบลูกค้า</b><span>ลองสั่งอาหาร<br>ที่โต๊ะ A1</span></button>
+    <button class="cv-b" onclick="go('home')"><b>เข้าแบบร้าน</b><span>ครัว สถานะโต๊ะ<br>คิดเงิน สรุปยอด</span></button></div>
+   <div class="cv-v">${VER}</div></div></div>`;
+}
+
+/* ---------- DASHBOARD ---------- */
+/* ย้อนหลัง 29 วันเป็นข้อมูลตัวอย่าง (สุ่มแบบคงที่) · วันนี้ = ตัวอย่างตามเวลาที่ผ่านไป + ออเดอร์ที่ลองสั่งในแอปจริง */
+const POP={krapao:14,padthai:12,thaitea:16,somtam:11,tomyum:9,icedcoffee:10,mangosticky:8,khaomankai:9,friedrice:6,pinerice:5,khaosoi:6,boatnoodle:8,padseeew:7,greencurry:6,massaman:4,tomkha:3,fish:3,grillchicken:6,satay:7,springroll:6,larb:6,glassnoodle:5,beefsalad:3,freshroll:4,wings:8,shrimp:5,mangosalad:3,coconut:7,limesoda:6,watermelon:6,matcha:5,orange:5,mangosmoothie:6,coconuticecream:5,bualoi:3,tubtim:4,roti:5,friedbanana:4,fruit:3,khanomthuai:2};
+const ZERO={tomkha:9,khanomthuai:6,bualoi:4,beefsalad:3};
+const WD=['อา','จ','อ','พ','พฤ','ศ','ส'];
+function rng(seed){let t=seed>>>0;return()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^t>>>15,t|1);r^=r+Math.imul(r^r>>>7,r|61);return((r^r>>>14)>>>0)/4294967296}}
+function histData(){
+  const now=new Date(),out=[];
+  const frac=Math.min(1,Math.max(0,(now.getHours()+now.getMinutes()/60-10)/12)); // ร้านเปิด 10:00-22:00
+  for(let back=29;back>=0;back--){
+    const d=new Date(now);d.setDate(d.getDate()-back);d.setHours(12,0,0,0);
+    const key=dt(d.getTime()),r=rng(+key.replace(/-/g,'')),wk=(d.getDay()===0||d.getDay()===6)?1.35:1,f=back===0?frac:1;
+    const q={};let rev=0;
+    MENU.forEach(m=>{const n=(ZERO[m.id]&&back<ZERO[m.id])?0:Math.max(0,Math.round(POP[m.id]*wk*f*(.6+r()*.8)));q[m.id]=n;rev+=n*m.price});
+    out.push({key,wd:WD[d.getDay()],q,rev,bills:Math.round(rev/430),today:back===0});
+  }
+  const t0=out[out.length-1];
+  S.items.filter(i=>dt(i.orderedAt)===t0.key).forEach(i=>{t0.q[i.menuId]=(t0.q[i.menuId]||0)+i.qty;t0.rev+=i.qty*i.price});
+  t0.bills+=S.bills.filter(b=>dt(b.openedAt)===t0.key).length;
+  return {days:out,frac};
+}
+function rankDay(d){return MENU.map(m=>({m,q:d.q[m.id]||0,v:(d.q[m.id]||0)*m.price})).filter(x=>x.q).sort((a,b)=>b.v-a.v)}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const m=x/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
+const kfmt=v=>v>=1000?(Math.round(v/100)/10).toLocaleString('en-US')+'k':String(v);
+function chartSvg(sh){
+  const W=innerWidth<700?380:760,H=innerWidth<700?230:250,L=44,R=6,Tp=22,B=34,iw=W-L-R,ih=H-Tp-B; /* จอแคบใช้ผืนแคบ ตัวหนังสือในกราฟจึงไม่เล็กลง */
+  const step=niceStep(Math.max(...sh.map(d=>d.rev),1)/4),top=Math.ceil(Math.max(...sh.map(d=>d.rev),1)/step)*step;
+  const n=sh.length,cw=iw/n,bw=Math.min(cw*.62,48);
+  let g='';
+  for(let v=0;v<=top;v+=step){const y=Tp+ih-v/top*ih;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${v?'#E8EDF8':'#C9D3EA'}" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#5B6785">฿${kfmt(v)}</text>`}
+  sh.forEach((d,i)=>{
+    const x=L+i*cw+(cw-bw)/2,h=Math.max(d.rev/top*ih,0),y=Tp+ih-h,r=Math.min(4,h);
+    if(h>0)g+=`<path d="M${x},${Tp+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${Tp+ih}Z" fill="${d.today?'#9DB6FF':'#1549E6'}"/>`;
+    if(d.today&&n<=7)g+=`<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="10.5" fill="#5B6785">ถึงตอนนี้</text>`;
+    if(n<=7||i%5===(n-1)%5)g+=`<text x="${x+bw/2}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5B6785">${n<=7?d.wd+' '+d.key.slice(8):d.key.slice(5)}</text>`;
+    g+=`<rect class="hit" x="${L+i*cw}" y="${Tp}" width="${cw}" height="${ih}" onmouseenter="ctip(${i})" onmouseleave="ctip(-1)" onclick="ctip(${i})"/>`;
+  });
+  window._ch={sh,L,cw,W};
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ยอดขายรายวัน">${g}</svg>`;
+}
+function ctip(i){const e=$('#ctip');if(!e)return;if(i<0){e.style.display='none';return}const c=window._ch,d=c.sh[i];
+  e.innerHTML=`${d.key} (${d.wd})${d.today?' · ถึงตอนนี้':''}<b>${baht(d.rev)}</b>${d.bills} บิล · เฉลี่ย ${baht(d.bills?Math.round(d.rev/d.bills):0)}/บิล`;
+  e.style.left=((c.L+i*c.cw+c.cw/2)/c.W*100)+'%';e.style.display='block'}
+function vDash(){
+  const {days,frac}=histData(),td=days[days.length-1],prev7=days.slice(-8,-1);
+  const avg7=prev7.reduce((a,d)=>a+d.rev,0)/7,cmp=avg7*frac,diff=cmp?Math.round((td.rev-cmp)/cmp*100):0;
+  const sv=S.items.filter(i=>i.doneAt&&dt(i.orderedAt)===td.key&&i.acceptedBy!=='(ปิดโต๊ะ)'),svAvg=sv.length?Math.round(sv.reduce((a,i)=>a+(i.doneAt-i.orderedAt),0)/sv.length/60000):null;
+  const R=UI.drng||7,sh=days.slice(-R),full=sh.filter(d=>!d.today),tot=sh.reduce((a,d)=>a+d.rev,0),avgD=full.length?Math.round(full.reduce((a,d)=>a+d.rev,0)/full.length):0;
+  const tTop=rankDay(td).slice(0,5),mx=tTop[0]?tTop[0].v:1;
+  const sets=days.map(d=>new Set(rankDay(d).slice(0,5).map(x=>x.m.id)));
+  const streak=MENU.map(m=>{let n=0;for(let i=days.length-1;i>=0&&sets[i].has(m.id);i--)n++;const s=days.slice(-Math.max(n,1));return{m,n,avg:Math.round(s.reduce((a,d)=>a+(d.q[m.id]||0)*m.price,0)/s.length)}}).filter(x=>x.n>=3).sort((a,b)=>b.n-a.n||b.avg-a.avg);
+  const zero=MENU.map(m=>{let n=0,i=days.length-1;for(;i>=0&&!(days[i].q[m.id]>0);i--)n++;return{m,n,last:i>=0?days[i].key:'เกิน 30 วัน'}}).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n);
+  const row=(x,i,val,sub,extra='')=>`<div class="rk">${i!=null?`<span class="n">${i}</span>`:''}<img class="th" src="${x.m.img}" alt=""><div class="grow"><b>${x.m.name}</b>${extra}</div><div class="v">${val}<small>${sub}</small></div></div>`;
+  const zs=UI.more.dz?zero:zero.slice(0,10),tbl=UI.more.dt?sh.slice().reverse():sh.slice().reverse().slice(0,10);
+  return `<div class="ph"><div><h1>สรุปยอด</h1><p>ข้อมูล ${days[0].key} ถึง ${td.key} · ย้อนหลังเป็นข้อมูลตัวอย่าง วันนี้รวมออเดอร์ที่ลองสั่งในแอปด้วย</p></div></div>
+  <div class="kpis">
+   <div class="card kpi"><small>ยอดขายวันนี้ (ถึง ${tm(Date.now())})</small><b>${baht(td.rev)}</b><div class="d ${diff>=0?'up':'dn'}">${cmp?(diff>=0?'สูงกว่า':'ต่ำกว่า')+` เฉลี่ย 7 วัน ณ เวลาเดียวกัน ${Math.abs(diff)}%`:'ร้านยังไม่เปิด'}</div></div>
+   <div class="card kpi"><small>จำนวนบิลวันนี้</small><b>${td.bills}</b><div class="d muted">เฉลี่ย 7 วัน ${Math.round(prev7.reduce((a,d)=>a+d.bills,0)/7)} บิลต่อวัน</div></div>
+   <div class="card kpi"><small>ยอดเฉลี่ยต่อบิล</small><b>${baht(td.bills?Math.round(td.rev/td.bills):0)}</b><div class="d muted">เฉลี่ย 7 วัน ${baht(Math.round(prev7.reduce((a,d)=>a+d.rev,0)/Math.max(1,prev7.reduce((a,d)=>a+d.bills,0))))}</div></div>
+   <div class="card kpi ${svAvg>LATE_MIN?'bad':''}"><small>เวลาจากสั่งถึงเสร็จ (วันนี้)</small><b>${svAvg==null?'-':svAvg+' นาที'}</b><div class="d muted">เฉลี่ยจาก ${sv.length} จานที่ครัวกดเสร็จ</div></div>
+  </div>
+  <div class="card cc"><div class="cc-h"><div><h3>ยอดขายรายวัน</h3><div class="muted sm">รวม ${R} วัน ${baht(tot)} · เฉลี่ยวันละ ${baht(avgD)} (ไม่นับวันนี้ที่ยังไม่ปิด)</div></div>
+    <div class="row"><div class="sg">${[7,30].map(v=>`<button class="${R===v?'on':''}" onclick="UI.drng=${v};render()">${v} วัน</button>`).join('')}</div><div class="sg">${[['g','กราฟ'],['t','ตาราง']].map(v=>`<button class="${(UI.dview||'g')===v[0]?'on':''}" onclick="UI.dview='${v[0]}';render()">${v[1]}</button>`).join('')}</div></div></div>
+   ${(UI.dview||'g')==='g'?`<div class="chw"><div class="ctip" id="ctip"></div>${chartSvg(sh)}</div><div class="muted" style="font-size:12px;margin-top:2px"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#9DB6FF;vertical-align:-1px;margin-right:5px"></span>แท่งสีอ่อน = วันนี้ ยังไม่ปิดยอด · แตะหรือชี้ที่แท่งเพื่อดูยอดและจำนวนบิล</div>`:
+    `<table class="tbl"><tr><th>วันที่</th><th class="r">ยอดขาย</th><th class="r">บิล</th><th class="r">เฉลี่ยต่อบิล</th></tr>${tbl.map(d=>`<tr><td class="num">${d.key} (${d.wd})${d.today?' <span class="tag">ถึงตอนนี้</span>':''}</td><td class="r num"><b>${d.rev.toLocaleString('en-US')}</b></td><td class="r num">${d.bills}</td><td class="r num">${d.bills?Math.round(d.rev/d.bills).toLocaleString('en-US'):'-'}</td></tr>`).join('')}</table>${sh.length>10?`<button class="btn btn-g btn-s" style="margin:8px 0" onclick="UI.more.dt=!UI.more.dt;render()">${UI.more.dt?'ย่อเหลือ 10 วัน':'ดูเพิ่มอีก '+(sh.length-10)+' วัน'}</button>`:''}`}
+  </div>
+  <div class="d3">
+   <div class="card lc"><h3>วันนี้ขายอะไรดี</h3><div class="sub">5 อันดับยอดเงินสูงสุดวันนี้ ถึง ${tm(Date.now())}</div>
+    ${tTop.length?tTop.map((x,i)=>row(x,i+1,baht(x.v),x.q+' ที่',`<div class="bar2"><i style="width:${Math.round(x.v/mx*100)}%"></i></div>`)).join(''):'<div class="empty">ยังไม่มียอดขายวันนี้</div>'}</div>
+   <div class="card lc"><h3>ขายดีต่อเนื่อง</h3><div class="sub">ติด 5 อันดับแรกของวัน ติดต่อกัน 3 วันขึ้นไป ถึงวันนี้</div>
+    ${streak.length?streak.slice(0,5).map(x=>row(x,null,baht(x.avg),'เฉลี่ยต่อวัน',`<span class="tag">ติด 5 อันดับ ${x.n} วันติด</span>`)).join(''):'<div class="empty">ยังไม่มีเมนูที่ติดอันดับต่อเนื่อง</div>'}</div>
+   <div class="card lc"><h3>ไม่มีคนสั่งติดต่อกัน</h3><div class="sub">ไม่มีคนสั่งเลย 2 วันขึ้นไป นับถึงวันนี้</div>
+    ${zero.length?zs.map(x=>row(x,null,x.n+' วัน','ขายล่าสุด '+x.last,`<span class="tag ${x.n>=7?'r':''}">${x.n>=7?'ควรทำโปรหรือถอดเมนู':'จับตาดู'}</span>`)).join(''):'<div class="empty">ทุกเมนูมีคนสั่ง</div>'}
+    ${zero.length>10?`<button class="btn btn-g btn-s" onclick="UI.more.dz=!UI.more.dz;render()">${UI.more.dz?'ย่อ':'ดูเพิ่มอีก '+(zero.length-10)+' รายการ'}</button>`:''}</div>
+  </div>`;
+}
+
+/* ---------- CI ---------- */
+function vCi(){
+  const L=[['A','ชามคราม','ชามข้าวร้อนกับจุดแดง อ่านง่ายที่ขนาดเล็ก ใช้เป็นไอคอนแอปได้เลย (ใช้ใน mockup นี้)'],['B','อักษร ค','ตัว ค ย่อจาก คราม ในกรอบมน เรียบ ทันสมัย เหมาะทำตราปั๊ม สติกเกอร์'],['C','ตัวหนังสือ','ชื่อร้านเต็มกับเส้นคลื่นแดง เหมาะป้ายหน้าร้าน หัวเมนู ใบเสร็จ']];
+  return `<div class="ph"><div><h1>CI ร้านครัวคราม</h1><p>ชื่อร้านและโลโก้เป็นตัวอย่างเล่นๆ เปลี่ยนชื่อได้ สีหลักน้ำเงินสด 60 ขาว 30 แดง 10</p></div></div>
+  <div class="ci">${L.map(l=>`<div class="card lg-card"><div class="lg-st" style="background:${l[0]==='C'?'#fff':'var(--blue-l)'}">${logo(l[0],'blue')}</div>
+    <div class="lg-mini"><div style="background:var(--blue)">${logo(l[0],'white')}</div><div style="background:#fff">${logo(l[0],'blue')}</div><div style="background:var(--ink)">${logo(l[0],'white')}</div></div>
+    <div class="cap"><b>แบบ ${l[0]} · ${l[1]}</b><span class="muted sm">${l[2]}</span></div></div>`).join('')}</div>
+  <div class="sec">สัดส่วนสี 60 · 30 · 10</div>
+  <div class="ratio"><div style="flex:60;background:var(--blue);color:#fff"><b>60%</b>น้ำเงินคราม #1549E6</div><div style="flex:30;background:#fff"><b>30%</b>ขาว #FFFFFF</div><div style="flex:10;background:var(--red);color:#fff"><b>10%</b>แดง</div></div>
+  <div class="sw">${[['#071E6E','น้ำเงินเข้ม','#fff'],['#0B2FA8','น้ำเงินกด','#fff'],['#1549E6','น้ำเงินหลัก','#fff'],['#EAF0FF','ฟ้าพื้น','#0C1A3D'],['#E5252A','แดงเน้น','#fff'],['#0C1A3D','ตัวหนังสือ','#fff']].map(c=>`<div style="background:${c[0]};color:${c[2]}"><b>${c[1]}</b>${c[0]}</div>`).join('')}</div>
+  <div class="sec">ตัวอักษรและปุ่ม</div>
+  <div class="card" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
+   <div><div class="muted sm">หัวข้อ · Prompt</div><div class="fd" style="font-size:30px;font-weight:800;line-height:1.2">ต้มยำกุ้งน้ำข้น</div><div class="muted sm" style="margin-top:10px">เนื้อความ · IBM Plex Sans Thai</div><div>กุ้งแม่น้ำ รสจัดจ้าน หอมสมุนไพร</div><div class="num" style="font-size:26px;font-weight:700;color:var(--blue-d);margin-top:6px">฿189</div></div>
+   <div style="display:flex;flex-direction:column;gap:10px"><button class="btn btn-p">ปุ่มหลัก · ใส่ตะกร้า</button><button class="btn btn-r">ปุ่มตัดสินใจ · ยืนยันสั่ง</button><button class="btn btn-o">ปุ่มรอง · รับทำ</button></div>
+   <div><div class="muted sm" style="margin-bottom:8px">ป้ายสถานะ</div><div class="row" style="flex-wrap:wrap">${stPill('new')}${stPill('cooking')}${stPill('done')}<span class="pill p-free">ว่าง</span></div><div class="muted sm" style="margin:14px 0 6px">แดงใช้เฉพาะ 3 เรื่อง</div><div class="sm">ออเดอร์ใหม่ที่ยังไม่มีคนรับ · รอเกินเวลา · ปุ่มยืนยันสุดท้าย</div></div></div>`;
+}
+
+/* ---------- popup + ticker ---------- */
+function pop(html,wide){const p=$('#ovl .pop');if(p){p.className='pop'+(wide?' wide':'');p.innerHTML=html;return}$('#ovl').innerHTML=`<div class="ov" onclick="if(event.target===this)closePop()"><div class="pop ${wide?'wide':''}">${html}</div></div>`}
+function closePop(){$('#ovl').innerHTML=''}
+function tick(){const n=Date.now();
+  document.querySelectorAll('[data-since]').forEach(e=>{const ts=+e.dataset.since;e.textContent=dur(n-ts);if(!e.dataset.plain&&e.closest('.kb,.fgrid,.pop')&&n-ts>LATE_MIN*60000)e.classList.add('late')});
+  document.querySelectorAll('[data-min]').forEach(e=>{e.textContent=mins(n-+e.dataset.min)+' นาที'})}
+setInterval(tick,1000);
+let lastSt='';setInterval(()=>{if(UI.view!=='floor')return;const s=TABLES.map(t=>tableInfo(t).st).join();if(lastSt&&s!==lastSt&&!$('#ovl').innerHTML)render();lastSt=s},5000);
+
+/* ---------- boot ---------- */
+(function(){const q=new URLSearchParams(location.search),t=q.get('t');
+  if(t&&T[t]&&q.get('k')===T[t].key){UI.view='cust';UI.table=t}
+  else if(t){UI.view='home';setTimeout(()=>toast('QR โต๊ะไม่ถูกต้อง กรุณาแสกนใหม่'),300)}
+  else{const h=location.hash.slice(1);UI.view=['home','qr','kitchen','floor','cashier','dash','ci','data'].includes(h)?h:'cover'}
+  render()})();
+</script>
+</body>
+</html>
