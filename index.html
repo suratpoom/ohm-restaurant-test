@@ -260,20 +260,20 @@ h1,h2,h3,.fd{font-family:var(--fd)}
 /* ---------- cover ---------- */
 .cover{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(120% 80% at 80% 0%,#3A6CFF 0%,var(--blue) 35%,var(--blue-d) 70%,var(--blue-dd) 100%);color:#fff;position:relative;overflow:hidden}
 .cover:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:60px solid rgba(255,255,255,.06);right:-160px;top:-140px}
-.cover:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--red);left:-40px;bottom:60px;opacity:.9}
+.cover:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:var(--red);right:-44px;bottom:-44px;opacity:.9}
 .cv-in{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
-.cv-in svg{width:120px;height:120px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
-.cv-badge{display:inline-block;background:var(--red);color:#fff;font-family:var(--fd);font-weight:700;font-size:13px;letter-spacing:.5px;padding:5px 14px;border-radius:99px;margin-bottom:16px}
-.cv-in h1{font-size:38px;font-weight:800;line-height:1.15;margin-top:14px}
-.cv-in p{opacity:.9;margin-top:6px}
-.cv-note{margin:18px 0 20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5}
-.cv-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cv-b{background:#fff;color:var(--ink);border-radius:18px;padding:16px 12px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 26px rgba(0,0,0,.2);transition:transform .1s}
-.cv-b:active{transform:scale(.97)}
-.cv-b b{font-family:var(--fd);font-size:18px;color:var(--blue-d)}
-.cv-b span{font-size:12.5px;color:var(--mute);line-height:1.35}
-.cv-b.cu b{color:var(--red)}
-.cv-v{margin-top:18px;font-size:12px;opacity:.7}
+.cv-in>svg{width:96px;height:96px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
+.cv-badge{display:inline-block;background:var(--red);color:#fff;font-family:var(--fd);font-weight:700;font-size:13px;letter-spacing:.5px;padding:4px 14px;border-radius:99px;margin-top:14px}
+.cv-in h1{font-size:36px;font-weight:800;line-height:1.15;margin-top:10px}
+.cv-sub{opacity:.9;margin:4px 0 30px;font-size:16px}
+.cv-main{width:100%;min-height:66px;border-radius:18px;background:var(--red);color:#fff;font-family:var(--fd);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 12px 28px rgba(229,37,42,.45);transition:transform .1s}
+.cv-main b{font-size:24px;line-height:1}
+.cv-main:active,.cv-sec:active{transform:scale(.97)}
+.cv-sec{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-family:var(--fd);font-weight:600;font-size:15px;transition:transform .1s}
+.cv-link{margin-top:18px;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 8px;opacity:.95}
+.cv-fine{margin-top:16px;font-size:12px;opacity:.65;line-height:1.6}
+.cv-bigqr{width:230px;max-width:100%;margin:4px auto 0;padding:10px;border:1px solid var(--line);border-radius:16px}
+.cv-bigqr svg{width:100%;height:auto;display:block}
 .tab.cu:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
 .grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:24px 0 10px}
 .grp-t{font-family:var(--fd);font-weight:700;font-size:18px;padding-left:12px;border-left:4px solid var(--blue)}
@@ -334,7 +334,7 @@ h1,h2,h3,.fd{font-family:var(--fd)}
    ไฟล์เดียว: แอปลูกค้า + หลังบ้าน (ครัว · หัวหน้า · แคชเชียร์)
    ข้อมูลเก็บใน localStorage ชั่วคราว · ของจริงจะย้ายไป Google Sheet
    ========================================================= */
-const VER='v0.3 · 2026-12-04';
+const VER='v0.4 · 2026-12-04';
 const IMG=/*IMG*/{"padthai": "img/padthai.jpg", "krapao": "img/krapao.jpg", "khaomankai": "img/khaomankai.jpg", "pinerice": "img/pinerice.jpg", "khaosoi": "img/khaosoi.jpg", "boatnoodle": "img/boatnoodle.jpg", "padseeew": "img/padseeew.jpg", "friedrice": "img/friedrice.jpg", "tomyum": "img/tomyum.jpg", "greencurry": "img/greencurry.jpg", "massaman": "img/massaman.jpg", "tomkha": "img/tomkha.jpg", "fish": "img/fish.jpg", "grillchicken": "img/grillchicken.jpg", "satay": "img/satay.jpg", "springroll": "img/springroll.jpg", "somtam": "img/somtam.jpg", "larb": "img/larb.jpg", "glassnoodle": "img/glassnoodle.jpg", "beefsalad": "img/beefsalad.jpg", "freshroll": "img/freshroll.jpg", "wings": "img/wings.jpg", "shrimp": "img/shrimp.jpg", "mangosalad": "img/mangosalad.jpg", "thaitea": "img/thaitea.jpg", "icedcoffee": "img/icedcoffee.jpg", "coconut": "img/coconut.jpg", "limesoda": "img/limesoda.jpg", "watermelon": "img/watermelon.jpg", "matcha": "img/matcha.jpg", "orange": "img/orange.jpg", "mangosmoothie": "img/mangosmoothie.jpg", "mangosticky": "img/mangosticky.jpg", "coconuticecream": "img/coconuticecream.jpg", "bualoi": "img/bualoi.jpg", "tubtim": "img/tubtim.jpg", "roti": "img/roti.jpg", "friedbanana": "img/friedbanana.jpg", "fruit": "img/fruit.jpg", "khanomthuai": "img/khanomthuai.jpg"};
 const LATE_MIN=15;
 const CATS=[['c1','จานเดียว'],['c2','กับข้าว'],['c3','ยำ ทานเล่น'],['c4','เครื่องดื่ม'],['c5','ของหวาน']];
@@ -696,12 +696,20 @@ function vData(){
 /* ---------- COVER ---------- */
 function vCover(){
   return `<div class="cover"><div class="cv-in">
-   <span class="cv-badge">แอปทดสอบ</span><br>${logo('A','white')}
-   <h1>ร้านอาหารพี่โอม</h1><p>ระบบสั่งอาหารที่โต๊ะด้วย QR · จอครัว · คิดเงิน PromptPay · สรุปยอด</p>
-   <div class="cv-note">แอปนี้เป็นแอปทดสอบ ยังไม่ได้ใช้งานจริง ชื่อร้าน เมนู และตัวเลขทั้งหมดเป็นตัวอย่าง ไม่มีการส่งออเดอร์หรือจ่ายเงินจริง ข้อมูลที่ลองกดจะเก็บอยู่ในเครื่องนี้เท่านั้น</div>
-   <div class="cv-btns"><button class="cv-b cu" onclick="go('cust','A1')"><b>เข้าแบบลูกค้า</b><span>ลองสั่งอาหาร<br>ที่โต๊ะ A1</span></button>
-    <button class="cv-b" onclick="go('home')"><b>เข้าแบบร้าน</b><span>ครัว สถานะโต๊ะ<br>คิดเงิน สรุปยอด</span></button></div>
-   <div class="cv-v">${VER}</div></div></div>`;
+   ${logo('A','white')}
+   <div><span class="cv-badge">แอปทดสอบ</span></div>
+   <h1>ร้านอาหารพี่โอม</h1><p class="cv-sub">ลองสั่งอาหารที่โต๊ะด้วยมือถือ</p>
+   <button class="cv-main" onclick="go('cust','A1')"><span>เริ่มลองสั่งอาหาร</span><b aria-hidden="true">→</b></button>
+   <button class="cv-sec" onclick="go('home')">ดูฝั่งร้าน · ครัว คิดเงิน สรุปยอด</button>
+   <button class="cv-link" onclick="showAppQr()">ให้เพื่อนลองด้วย · แสดง QR</button>
+   <div class="cv-fine">ข้อมูลทั้งหมดเป็นตัวอย่าง ไม่มีการสั่งหรือจ่ายเงินจริง<br>${VER}</div></div></div>`;
+}
+function showAppQr(){pop(`<div class="pop-h"><h3>ให้เพื่อนแสกน QR นี้</h3><button class="x" onclick="closePop()">×</button></div><div class="pop-b" style="text-align:center">
+  <div class="cv-bigqr">${qrSvg(appUrl())}</div><p class="muted sm" style="margin:8px 0 14px">เปิดกล้องมือถือแล้วส่องที่ QR จะเข้าแอปทดสอบนี้ทันที</p>
+  <button class="btn btn-o btn-w" onclick="copyApp(this)">คัดลอกลิงก์</button></div>`)}
+function appUrl(){return location.origin+location.pathname}
+function copyApp(b){const u=appUrl(),ok=()=>{b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent='คัดลอกลิงก์',1800)};
+  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(u).then(ok,()=>prompt('คัดลอกลิงก์นี้',u));else prompt('คัดลอกลิงก์นี้',u)
 }
 
 /* ---------- DASHBOARD ---------- */
