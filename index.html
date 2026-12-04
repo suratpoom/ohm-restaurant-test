@@ -334,7 +334,7 @@ h1,h2,h3,.fd{font-family:var(--fd)}
    ไฟล์เดียว: แอปลูกค้า + หลังบ้าน (ครัว · หัวหน้า · แคชเชียร์)
    ข้อมูลเก็บใน localStorage ชั่วคราว · ของจริงจะย้ายไป Google Sheet
    ========================================================= */
-const VER='v0.4 · 2026-12-04';
+const VER='v0.5 · 2026-12-04';
 const IMG=/*IMG*/{"padthai": "img/padthai.jpg", "krapao": "img/krapao.jpg", "khaomankai": "img/khaomankai.jpg", "pinerice": "img/pinerice.jpg", "khaosoi": "img/khaosoi.jpg", "boatnoodle": "img/boatnoodle.jpg", "padseeew": "img/padseeew.jpg", "friedrice": "img/friedrice.jpg", "tomyum": "img/tomyum.jpg", "greencurry": "img/greencurry.jpg", "massaman": "img/massaman.jpg", "tomkha": "img/tomkha.jpg", "fish": "img/fish.jpg", "grillchicken": "img/grillchicken.jpg", "satay": "img/satay.jpg", "springroll": "img/springroll.jpg", "somtam": "img/somtam.jpg", "larb": "img/larb.jpg", "glassnoodle": "img/glassnoodle.jpg", "beefsalad": "img/beefsalad.jpg", "freshroll": "img/freshroll.jpg", "wings": "img/wings.jpg", "shrimp": "img/shrimp.jpg", "mangosalad": "img/mangosalad.jpg", "thaitea": "img/thaitea.jpg", "icedcoffee": "img/icedcoffee.jpg", "coconut": "img/coconut.jpg", "limesoda": "img/limesoda.jpg", "watermelon": "img/watermelon.jpg", "matcha": "img/matcha.jpg", "orange": "img/orange.jpg", "mangosmoothie": "img/mangosmoothie.jpg", "mangosticky": "img/mangosticky.jpg", "coconuticecream": "img/coconuticecream.jpg", "bualoi": "img/bualoi.jpg", "tubtim": "img/tubtim.jpg", "roti": "img/roti.jpg", "friedbanana": "img/friedbanana.jpg", "fruit": "img/fruit.jpg", "khanomthuai": "img/khanomthuai.jpg"};
 const LATE_MIN=15;
 const CATS=[['c1','จานเดียว'],['c2','กับข้าว'],['c3','ยำ ทานเล่น'],['c4','เครื่องดื่ม'],['c5','ของหวาน']];
@@ -815,6 +815,10 @@ function tick(){const n=Date.now();
 setInterval(tick,1000);
 let lastSt='';setInterval(()=>{if(UI.view!=='floor')return;const s=TABLES.map(t=>tableInfo(t).st).join();if(lastSt&&s!==lastSt&&!$('#ovl').innerHTML)render();lastSt=s},5000);
 
+/* ---------- อัปเดตเอง: เครื่องที่ยังถือเวอร์ชันเก่าไว้ จะโหลดหน้าใหม่ให้ 1 ครั้ง ---------- */
+function checkUpdate(){if(location.protocol!=='https:')return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);
+  if(m&&m[1]!==VER&&!sessionStorage.getItem('kk_rl_'+m[1])){sessionStorage.setItem('kk_rl_'+m[1],'1');location.reload()}}).catch(()=>{})}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 /* ---------- boot ---------- */
 (function(){const q=new URLSearchParams(location.search),t=q.get('t');
   if(t&&T[t]&&q.get('k')===T[t].key){UI.view='cust';UI.table=t}
