@@ -346,11 +346,11 @@ h1,h2,h3,.fd{font-family:var(--fd)}
 <div id="ovl"></div>
 <script>
 /* =========================================================
-   ครัวคราม · Mockup v0.1 (2026-12-04)
+   ร้านพี่โอม · Mockup v0.1 (2026-12-04)
    ไฟล์เดียว: แอปลูกค้า + หลังบ้าน (ครัว · หัวหน้า · แคชเชียร์)
    ข้อมูลเก็บใน localStorage ชั่วคราว · ของจริงจะย้ายไป Google Sheet
    ========================================================= */
-const VER='v0.6 · 2026-12-05';
+const VER='v0.7 · 2026-12-05';
 const IMG=/*IMG*/{"padthai": "img/padthai.jpg", "krapao": "img/krapao.jpg", "khaomankai": "img/khaomankai.jpg", "pinerice": "img/pinerice.jpg", "khaosoi": "img/khaosoi.jpg", "boatnoodle": "img/boatnoodle.jpg", "padseeew": "img/padseeew.jpg", "friedrice": "img/friedrice.jpg", "tomyum": "img/tomyum.jpg", "greencurry": "img/greencurry.jpg", "massaman": "img/massaman.jpg", "tomkha": "img/tomkha.jpg", "fish": "img/fish.jpg", "grillchicken": "img/grillchicken.jpg", "satay": "img/satay.jpg", "springroll": "img/springroll.jpg", "somtam": "img/somtam.jpg", "larb": "img/larb.jpg", "glassnoodle": "img/glassnoodle.jpg", "beefsalad": "img/beefsalad.jpg", "freshroll": "img/freshroll.jpg", "wings": "img/wings.jpg", "shrimp": "img/shrimp.jpg", "mangosalad": "img/mangosalad.jpg", "thaitea": "img/thaitea.jpg", "icedcoffee": "img/icedcoffee.jpg", "coconut": "img/coconut.jpg", "limesoda": "img/limesoda.jpg", "watermelon": "img/watermelon.jpg", "matcha": "img/matcha.jpg", "orange": "img/orange.jpg", "mangosmoothie": "img/mangosmoothie.jpg", "mangosticky": "img/mangosticky.jpg", "coconuticecream": "img/coconuticecream.jpg", "bualoi": "img/bualoi.jpg", "tubtim": "img/tubtim.jpg", "roti": "img/roti.jpg", "friedbanana": "img/friedbanana.jpg", "fruit": "img/fruit.jpg", "khanomthuai": "img/khanomthuai.jpg"};
 const LATE_MIN=15;
 const CATS=[['c1','จานเดียว'],['c2','กับข้าว'],['c3','ยำ ทานเล่น'],['c4','เครื่องดื่ม'],['c5','ของหวาน']];
@@ -462,14 +462,13 @@ function logo(v='A',mode='blue'){
     <path d="M47 50c-5-7 5-10 0-18M60 50c-5-7 5-10 0-18M73 50c-5-7 5-10 0-18" fill="none" stroke="${fg}" stroke-width="4.5" stroke-linecap="round"/>
     <circle cx="88" cy="34" r="9" fill="${rd}"/><path d="M36 70c8 9 28 12 44 2" fill="none" stroke="${bg}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/></svg>`;
   if(v==='B')return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="112" height="112" rx="30" fill="${bg}"/>
-    <path d="M38 88V52a22 22 0 0 1 44 0v36" fill="none" stroke="${fg}" stroke-width="13" stroke-linecap="round"/>
-    <path d="M38 62c9-9 15-2 22 0" fill="none" stroke="${fg}" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="26" r="10" fill="${rd}"/></svg>`;
+    <text x="57" y="97" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="104" fill="${fg}">อ</text><circle cx="92" cy="26" r="10" fill="${rd}"/></svg>`;
   return `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="120" rx="26" fill="${bg}"/>
-    <text x="150" y="66" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="800" font-size="50" fill="${fg}">ครัวคราม</text>
+    <text x="150" y="66" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="800" font-size="46" fill="${fg}">ร้านพี่โอม</text>
     <path d="M62 86c22-10 34 8 58 0s36-8 58 0 38 6 60-2" fill="none" stroke="${rd}" stroke-width="6" stroke-linecap="round"/>
-    <text x="150" y="108" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="500" font-size="11" letter-spacing="6" fill="${fg}" opacity=".85">KRUA KRAM</text></svg>`;
+    <text x="150" y="108" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="500" font-size="11" letter-spacing="4" fill="${fg}" opacity=".85">PHI OHM KITCHEN</text></svg>`;
 }
-const brand=(sub='THAI KITCHEN')=>`<div class="brand" onclick="go('cover')" title="กลับหน้าแรก">${logo('A','white')}<div><b>ครัวคราม</b><small>${sub}</small></div></div>`;
+const brand=(sub='THAI KITCHEN')=>`<div class="brand" onclick="go('cover')" title="กลับหน้าแรก">${logo('A','white')}<div><b>ร้านพี่โอม</b><small>${sub}</small></div></div>`;
 const IC={
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg>',
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
@@ -536,7 +535,7 @@ function vHome(){
 function vQr(){
   return `<div class="ph"><div><h1>QR ประจำโต๊ะ</h1><p>20 โต๊ะ 3 โซน แต่ละโต๊ะมีรหัสลับของตัวเองในลิงก์ กันคนเดาเลขโต๊ะ ของจริงสั่งพิมพ์ตั้งโต๊ะได้เลย</p></div></div>`+
   Object.keys(ZONES).map(z=>`<div class="zone-h"><i></i>โซน ${z} · ${ZONES[z]}</div><div class="qgrid">${TABLES.filter(t=>t.zone===z).map(t=>`
-    <div class="card tent"><div class="tent-h">${logo('A','white')}ครัวคราม</div><div class="q">${qrSvg(tableUrl(t))}</div>
+    <div class="card tent"><div class="tent-h">${logo('A','white')}ร้านพี่โอม</div><div class="q">${qrSvg(tableUrl(t))}</div>
     <div class="tn">${t.id}</div><div class="ts">สแกนเพื่อสั่งอาหาร · ${t.zname}</div>
     <button class="btn btn-o btn-s" onclick="go('cust','${t.id}')">จำลองแสกนโต๊ะนี้</button><div class="bar"></div></div>`).join('')}</div>`).join('');
 }
@@ -688,7 +687,7 @@ function vCashier(){
       <div class="tot" style="padding-bottom:4px"><span>ยอดที่ต้องชำระ (รวม VAT แล้ว)</span><b style="font-size:32px">${baht(tot)}</b></div>
       ${und?`<div class="pill p-new" style="white-space:normal;border-radius:10px;padding:8px 12px;margin-bottom:10px">ยังมี ${und} รายการที่ครัวยังไม่กดเสร็จ ตรวจกับลูกค้าก่อนปิดโต๊ะ</div>`:''}
       <div class="row" style="flex-wrap:wrap"><button class="btn btn-r grow" style="min-height:52px" onclick="askClose('${b.table}','PromptPay')">รับเงินแล้ว · ปิดโต๊ะ ${b.table}</button><button class="btn btn-o" style="min-height:52px" onclick="askClose('${b.table}','เงินสด')">รับเงินสด</button></div></div>
-     <div class="bill-r"><div class="pp"><div class="pp-h">PromptPay · พร้อมเพย์</div>${qrSvg(ppPayload(ok?real:'0000000000',tot))}<div class="num" style="font-size:24px;font-weight:700;color:var(--blue-d);margin-top:6px">${baht(tot)}</div><div class="muted sm">ครัวคราม · โต๊ะ ${b.table}</div></div>
+     <div class="bill-r"><div class="pp"><div class="pp-h">PromptPay · พร้อมเพย์</div>${qrSvg(ppPayload(ok?real:'0000000000',tot))}<div class="num" style="font-size:24px;font-weight:700;color:var(--blue-d);margin-top:6px">${baht(tot)}</div><div class="muted sm">ร้านพี่โอม · โต๊ะ ${b.table}</div></div>
       <div style="text-align:left;margin-top:12px"><label class="sm fd" style="font-weight:600">เบอร์ PromptPay ของร้าน</label><input class="inp" style="margin-top:4px" inputmode="numeric" placeholder="เบอร์ หรือเลขภาษี" value="${esc(S.pp||'')}" onchange="S.pp=this.value;save();render()">
       <div class="muted" style="font-size:12px;margin-top:6px">${ok?'QR นี้ใช้เบอร์ที่กรอกและยอดของบิลนี้ แสกนจ่ายได้จริง':'ยังไม่ได้ใส่เบอร์ร้าน QR นี้เป็นตัวอย่างรูปแบบ ยังจ่ายไม่ได้ ใส่เบอร์แล้ว QR จะใช้ได้จริงทันที'}</div></div></div></div>`}
   const shC=UI.more.cb?closed:closed.slice(0,10);
@@ -815,13 +814,13 @@ function vDash(){
 
 /* ---------- CI ---------- */
 function vCi(){
-  const L=[['A','ชามคราม','ชามข้าวร้อนกับจุดแดง อ่านง่ายที่ขนาดเล็ก ใช้เป็นไอคอนแอปได้เลย (ใช้ใน mockup นี้)'],['B','อักษร ค','ตัว ค ย่อจาก คราม ในกรอบมน เรียบ ทันสมัย เหมาะทำตราปั๊ม สติกเกอร์'],['C','ตัวหนังสือ','ชื่อร้านเต็มกับเส้นคลื่นแดง เหมาะป้ายหน้าร้าน หัวเมนู ใบเสร็จ']];
-  return `<div class="ph"><div><h1>CI ร้านครัวคราม</h1><p>ชื่อร้านและโลโก้เป็นตัวอย่างเล่นๆ เปลี่ยนชื่อได้ สีหลักน้ำเงินสด 60 ขาว 30 แดง 10</p></div></div>
+  const L=[['A','ชามข้าว','ชามข้าวร้อนกับจุดแดง อ่านง่ายที่ขนาดเล็ก ใช้เป็นไอคอนแอปได้เลย (ใช้ใน mockup นี้)'],['B','อักษร อ','ตัว อ ย่อจาก โอม ในกรอบมน เรียบ ทันสมัย เหมาะทำตราปั๊ม สติกเกอร์'],['C','ตัวหนังสือ','ชื่อร้านเต็มกับเส้นคลื่นแดง เหมาะป้ายหน้าร้าน หัวเมนู ใบเสร็จ']];
+  return `<div class="ph"><div><h1>CI ร้านพี่โอม</h1><p>ชื่อร้านและโลโก้เป็นตัวอย่างเล่นๆ เปลี่ยนชื่อได้ สีหลักน้ำเงินสด 60 ขาว 30 แดง 10</p></div></div>
   <div class="ci">${L.map(l=>`<div class="card lg-card"><div class="lg-st" style="background:${l[0]==='C'?'#fff':'var(--blue-l)'}">${logo(l[0],'blue')}</div>
     <div class="lg-mini"><div style="background:var(--blue)">${logo(l[0],'white')}</div><div style="background:#fff">${logo(l[0],'blue')}</div><div style="background:var(--ink)">${logo(l[0],'white')}</div></div>
     <div class="cap"><b>แบบ ${l[0]} · ${l[1]}</b><span class="muted sm">${l[2]}</span></div></div>`).join('')}</div>
   <div class="sec">สัดส่วนสี 60 · 30 · 10</div>
-  <div class="ratio"><div style="flex:60;background:var(--blue);color:#fff"><b>60%</b>น้ำเงินคราม #1549E6</div><div style="flex:30;background:#fff"><b>30%</b>ขาว #FFFFFF</div><div style="flex:10;background:var(--red);color:#fff"><b>10%</b>แดง</div></div>
+  <div class="ratio"><div style="flex:60;background:var(--blue);color:#fff"><b>60%</b>น้ำเงินสด #1549E6</div><div style="flex:30;background:#fff"><b>30%</b>ขาว #FFFFFF</div><div style="flex:10;background:var(--red);color:#fff"><b>10%</b>แดง</div></div>
   <div class="sw">${[['#071E6E','น้ำเงินเข้ม','#fff'],['#0B2FA8','น้ำเงินกด','#fff'],['#1549E6','น้ำเงินหลัก','#fff'],['#EAF0FF','ฟ้าพื้น','#0C1A3D'],['#E5252A','แดงเน้น','#fff'],['#0C1A3D','ตัวหนังสือ','#fff']].map(c=>`<div style="background:${c[0]};color:${c[2]}"><b>${c[1]}</b>${c[0]}</div>`).join('')}</div>
   <div class="sec">ตัวอักษรและปุ่ม</div>
   <div class="card" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
