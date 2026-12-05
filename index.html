@@ -26,7 +26,7 @@ h1,h2,h3,.fd{font-family:var(--fd)}
 .num{font-family:var(--fd);font-variant-numeric:tabular-nums}
 
 /* ---------- top bar (staff) ---------- */
-.top{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,var(--blue-d),var(--blue) 60%,#2E63FF);color:#fff;box-shadow:0 4px 18px rgba(7,30,110,.25)}
+.top{position:sticky;top:44px;z-index:30;background:linear-gradient(120deg,var(--blue-d),var(--blue) 60%,#2E63FF);color:#fff;box-shadow:0 4px 18px rgba(7,30,110,.25)}
 .top-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:none}
 .brand svg{width:40px;height:40px;flex:none}
@@ -37,6 +37,14 @@ h1,h2,h3,.fd{font-family:var(--fd)}
 .tab{flex:none;padding:8px 14px;border-radius:999px;font-family:var(--fd);font-weight:500;font-size:14px;color:#fff;opacity:.85;white-space:nowrap;position:relative}
 .tab:hover{background:rgba(255,255,255,.14);opacity:1}
 .tab.on{background:#fff;color:var(--blue-d);opacity:1;font-weight:600}
+.tst{position:sticky;top:0;z-index:40;height:44px;background:#061A5C;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tst-in{max-width:1320px;height:100%;margin:0 auto;display:flex;align-items:center;gap:10px;padding:0 12px}
+.tst-l{font-family:var(--fd);font-weight:700;font-size:12px;background:var(--red);padding:3px 10px;border-radius:99px;flex:none;letter-spacing:.3px}
+.tst-s{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:rgba(255,255,255,.12);padding:3px;border-radius:12px;width:min(390px,100%)}
+.tst-s button{height:30px;border-radius:9px;color:#fff;font-family:var(--fd);font-weight:600;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px}
+.tst-s button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tst-s button.on{background:#fff;color:var(--blue-d)}
+.tab svg{display:none}
 .tab .dot{display:inline-grid;vertical-align:1px;margin-left:6px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;place-items:center;padding:0 5px}
 .wrap{max-width:1320px;margin:0 auto;padding:22px 18px 60px}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -132,7 +140,7 @@ h1,h2,h3,.fd{font-family:var(--fd)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;padding:5px;margin:-28px 14px 0;position:relative;z-index:2;box-shadow:var(--sh)}
 .seg button{min-height:42px;border-radius:12px;font-family:var(--fd);font-weight:600;font-size:14.5px;color:var(--mute)}
 .seg button.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,73,230,.35)}
-.cats{position:sticky;top:0;z-index:20;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 14px 10px}
+.cats{position:sticky;top:44px;z-index:20;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 14px 10px}
 .cat{min-height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-family:var(--fd);font-weight:600;font-size:12.5px;line-height:1.2;color:var(--mute);padding:4px 2px}
 .cat.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,73,230,.3)}
 .cat-t{display:flex;align-items:baseline;justify-content:space-between;padding:4px 16px 8px}
@@ -317,7 +325,15 @@ h1,h2,h3,.fd{font-family:var(--fd)}
   .qgrid{grid-template-columns:repeat(3,1fr)} .kb{grid-template-columns:1fr} .fgrid{grid-template-columns:repeat(3,1fr)}
   .cs{grid-template-columns:1fr} .bill{grid-template-columns:1fr} .bill-r{border-radius:0 0 var(--r) var(--r)} .ci{grid-template-columns:1fr}
 }
+@media(max-width:900px){
+  .top{position:static} .top-in{flex-wrap:wrap;padding:10px 12px 12px;gap:10px}
+  .tabs{margin:0;width:100%;overflow:visible;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tab{padding:8px 2px 7px;border-radius:12px;background:rgba(255,255,255,.1);font-size:12.5px;opacity:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;justify-content:center;white-space:normal;line-height:1.15;text-align:center}
+  .tab svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab .dot{position:absolute;top:4px;right:6px;margin:0;min-width:18px;height:18px;font-size:10.5px}
+}
 @media(max-width:620px){
+  .tst-l{display:none} .tst-s{width:100%} .tst-in{padding:0 8px}
   .brand small{display:none} .top-in{padding:8px 12px;gap:8px} .wrap{padding:16px 12px 50px}
   .hero{flex-direction:column;text-align:center;padding:26px 18px} .hero h1{font-size:28px}
   .qgrid,.fgrid,.kpis{grid-template-columns:repeat(2,1fr)} .flow{grid-template-columns:repeat(2,1fr)} .sw{grid-template-columns:repeat(3,1fr)}
@@ -334,7 +350,7 @@ h1,h2,h3,.fd{font-family:var(--fd)}
    ไฟล์เดียว: แอปลูกค้า + หลังบ้าน (ครัว · หัวหน้า · แคชเชียร์)
    ข้อมูลเก็บใน localStorage ชั่วคราว · ของจริงจะย้ายไป Google Sheet
    ========================================================= */
-const VER='v0.5 · 2026-12-04';
+const VER='v0.6 · 2026-12-05';
 const IMG=/*IMG*/{"padthai": "img/padthai.jpg", "krapao": "img/krapao.jpg", "khaomankai": "img/khaomankai.jpg", "pinerice": "img/pinerice.jpg", "khaosoi": "img/khaosoi.jpg", "boatnoodle": "img/boatnoodle.jpg", "padseeew": "img/padseeew.jpg", "friedrice": "img/friedrice.jpg", "tomyum": "img/tomyum.jpg", "greencurry": "img/greencurry.jpg", "massaman": "img/massaman.jpg", "tomkha": "img/tomkha.jpg", "fish": "img/fish.jpg", "grillchicken": "img/grillchicken.jpg", "satay": "img/satay.jpg", "springroll": "img/springroll.jpg", "somtam": "img/somtam.jpg", "larb": "img/larb.jpg", "glassnoodle": "img/glassnoodle.jpg", "beefsalad": "img/beefsalad.jpg", "freshroll": "img/freshroll.jpg", "wings": "img/wings.jpg", "shrimp": "img/shrimp.jpg", "mangosalad": "img/mangosalad.jpg", "thaitea": "img/thaitea.jpg", "icedcoffee": "img/icedcoffee.jpg", "coconut": "img/coconut.jpg", "limesoda": "img/limesoda.jpg", "watermelon": "img/watermelon.jpg", "matcha": "img/matcha.jpg", "orange": "img/orange.jpg", "mangosmoothie": "img/mangosmoothie.jpg", "mangosticky": "img/mangosticky.jpg", "coconuticecream": "img/coconuticecream.jpg", "bualoi": "img/bualoi.jpg", "tubtim": "img/tubtim.jpg", "roti": "img/roti.jpg", "friedbanana": "img/friedbanana.jpg", "fruit": "img/fruit.jpg", "khanomthuai": "img/khanomthuai.jpg"};
 const LATE_MIN=15;
 const CATS=[['c1','จานเดียว'],['c2','กับข้าว'],['c3','ยำ ทานเล่น'],['c4','เครื่องดื่ม'],['c5','ของหวาน']];
@@ -453,7 +469,7 @@ function logo(v='A',mode='blue'){
     <path d="M62 86c22-10 34 8 58 0s36-8 58 0 38 6 60-2" fill="none" stroke="${rd}" stroke-width="6" stroke-linecap="round"/>
     <text x="150" y="108" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="500" font-size="11" letter-spacing="6" fill="${fg}" opacity=".85">KRUA KRAM</text></svg>`;
 }
-const brand=(sub='THAI KITCHEN')=>`<div class="brand" onclick="go('home')">${logo('A','white')}<div><b>ครัวคราม</b><small>${sub}</small></div></div>`;
+const brand=(sub='THAI KITCHEN')=>`<div class="brand" onclick="go('cover')" title="กลับหน้าแรก">${logo('A','white')}<div><b>ครัวคราม</b><small>${sub}</small></div></div>`;
 const IC={
  qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg>',
  phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
@@ -464,6 +480,8 @@ const IC={
  sheet:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',
  chart:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg>',
+ store:'<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7M10 20v-4h4v4"/></svg>',
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11h18a9 8 0 0 1-18 0zM9 7c-1-2 1-2 0-4M15 7c-1-2 1-2 0-4"/></svg>'
 };
 
@@ -472,13 +490,19 @@ function go(v,arg){UI.view=v;if(v==='cust'){UI.table=arg||UI.table||'A1';UI.ctab
   history.replaceState(null,'',location.pathname+(v==='cust'?'?t='+UI.table+'&k='+T[UI.table].key:'#'+v))}
 function render(){
   const v=UI.view;
-  $('#app').innerHTML = v==='cover'?vCover(): v==='cust'?vCust(): topBar()+`<div class="wrap">${({home:vHome,qr:vQr,kitchen:vKitchen,floor:vFloor,cashier:vCashier,dash:vDash,ci:vCi,data:vData}[v]||vHome)()}</div><div class="ver">แอปทดสอบ ร้านอาหารพี่โอม ${VER} · ข้อมูลตัวอย่างเก็บในเครื่องนี้เท่านั้น</div>`;
+  $('#app').innerHTML = v==='cover'?vCover(): v==='cust'?testStrip()+vCust(): testStrip()+topBar()+`<div class="wrap">${({home:vHome,qr:vQr,kitchen:vKitchen,floor:vFloor,cashier:vCashier,dash:vDash,ci:vCi,data:vData}[v]||vHome)()}</div><div class="ver">แอปทดสอบ ร้านอาหารพี่โอม ${VER} · ข้อมูลตัวอย่างเก็บในเครื่องนี้เท่านั้น</div>`;
   tick();
 }
+/* แถบแอปทดสอบ: สลับหน้าแรก / ฝั่งลูกค้า / ฝั่งร้าน ได้จากทุกหน้า */
+function testStrip(){const c=UI.view==='cust';
+  return `<div class="tst"><div class="tst-in"><span class="tst-l">แอปทดสอบ · ร้านอาหารพี่โอม</span><div class="tst-s">
+   <button onclick="go('cover')">${IC.home}หน้าแรก</button>
+   <button class="${c?'on':''}" onclick="go('cust')">${IC.phone}ฝั่งลูกค้า</button>
+   <button class="${c?'':'on'}" onclick="go('home')">${IC.store}ฝั่งร้าน</button></div></div></div>`}
 function topBar(){
   const n=newItems().length;
-  const tabs=[['home','หน้ารวม'],['cust','สั่งอาหาร (ลูกค้า)',0,'cu'],['qr','QR โต๊ะ (ลูกค้า)',0,'cu'],['kitchen','ครัว (ร้าน)',n],['floor','สถานะโต๊ะ (ร้าน)'],['cashier','คิดเงิน (ร้าน)'],['dash','สรุปยอด (ร้าน)'],['data','ข้อมูลที่เก็บ (ร้าน)'],['ci','CI ร้าน']];
-  return `<div class="top"><div class="top-in">${brand()}<div class="tabs">${tabs.map(t=>`<button class="tab ${t[3]||''} ${UI.view===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}${t[2]?`<span class="dot">${t[2]}</span>`:''}</button>`).join('')}</div></div></div>`;
+  const tabs=[['home','หน้ารวม','store'],['kitchen','ครัว','pan',n],['floor','สถานะโต๊ะ','eye'],['cashier','คิดเงิน','cash'],['dash','สรุปยอด','chart'],['qr','QR โต๊ะ','qr'],['data','ข้อมูล','sheet'],['ci','CI ร้าน','brush']];
+  return `<div class="top"><div class="top-in">${brand('ฝั่งร้าน')}<div class="tabs">${tabs.map(t=>`<button class="tab ${UI.view===t[0]?'on':''}" onclick="go('${t[0]}')">${IC[t[2]]}${t[1]}${t[3]?`<span class="dot">${t[3]}</span>`:''}</button>`).join('')}</div></div></div>`;
 }
 
 /* ---------- HOME ---------- */
@@ -545,11 +569,11 @@ function vCust(){
   }
   const n=cartCount();
   return `<div class="cu-bg"><div class="phone">
-   <div class="cu-h"><div class="row">${brand('สั่งอาหารที่โต๊ะ').replace("onclick=\"go('home')\"",'')}<div class="tchip"><small>โต๊ะ · ${t.zname}</small><b>${t.id}</b></div></div>
+   <div class="cu-h"><div class="row">${brand('สั่งอาหารที่โต๊ะ').replace("onclick=\"go('cover')\"",'')}<div class="tchip"><small>โต๊ะ · ${t.zname}</small><b>${t.id}</b></div></div>
     <div class="cu-hi">ยินดีต้อนรับ<span>เลือกเมนูแล้วกดยืนยัน ครัวจะเริ่มทำทันที</span></div></div>
    <div class="seg"><button class="${UI.ctab==='menu'?'on':''}" onclick="UI.ctab='menu';render()">เมนูอาหาร</button><button class="${UI.ctab==='ord'?'on':''}" onclick="UI.ctab='ord';render()">ที่สั่งแล้ว${nOrd?' ('+nOrd+')':''}</button></div>
    ${body}
-   <div style="text-align:center;padding:22px 0 0"><button class="muted sm" style="text-decoration:underline" onclick="go('home')">กลับหน้ารวม mockup</button><div class="muted" style="font-size:11px;margin-top:4px">${VER}</div></div>
+   <div class="muted" style="text-align:center;font-size:11px;padding:22px 0 0">${VER}</div>
    ${n&&UI.ctab==='menu'?`<div class="cbar"><button class="btn btn-r btn-w" onclick="openCart()"><span class="row"><span class="cn">${n}</span>ดูตะกร้า</span><span>${baht(cartTotal())}</span></button></div>`:''}
   </div></div>`;
 }
